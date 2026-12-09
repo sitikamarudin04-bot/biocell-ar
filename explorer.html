@@ -2150,7 +2150,44 @@ button.hotspot::after {
             border-color: #e8bb73;
             color: #784714;
         }
+        #launchIOSAR[hidden] { display:none !important; }
+        #launchIOSAR { z-index:30; }
         .ar-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+        /* WebXR-only learning overlay. Native AR remains unchanged. */
+        .xr-learning { display:none; position:absolute; z-index:20; left:12px; right:12px;
+            bottom:max(16px, env(safe-area-inset-bottom)); color:#eaf7ff; pointer-events:none; }
+        model-viewer[ar-status="object-placed"] .xr-learning { display:block; }
+        .xr-learning-panel, .xr-learning-hint { pointer-events:auto; background:#10283b;
+            border:1px solid #65d7ed; border-radius:16px; padding:14px; max-width:480px;
+            margin:auto; box-shadow:0 6px 24px #0005; }
+        .xr-learning [hidden] { display:none !important; }
+        .xr-learning-panel { position:relative; max-height:42vh; overflow:auto; touch-action:pan-y;
+            --xr-accent:#93dcff; }
+        .xr-learning-panel[data-cell="plant"] { --xr-accent:#86efac; border-color:#86efac; }
+        .xr-learning-panel:not([hidden]) { animation:xrReveal .18s ease-out; }
+        @keyframes xrReveal { from { opacity:0; } to { opacity:1; } }
+        @media(prefers-reduced-motion:reduce) { .xr-learning-panel { animation:none !important; } }
+        .xr-learning-panel h3 { font-size:20px; margin:5px 44px 9px 0; color:var(--xr-accent); }
+        .xr-learning-panel ul { padding-left:20px; margin:5px 0 10px; font-size:15px; line-height:1.5; }
+        .xr-learning-label { font-size:11px; font-weight:750; letter-spacing:.045em; color:var(--xr-accent); }
+        .xr-learning-close { position:absolute; top:8px; right:8px; min-width:40px; min-height:40px;
+            background:#e7f6ff; color:#12364f; border:0; border-radius:10px; font-size:22px; }
+        .xr-learning-hint { text-align:center; font-size:14px; }
+        .xr-learning-keyword { font-size:14px; color:#ffe9a5; padding:7px 10px;
+            border-radius:9px; background:#3d3520; }
+        .xr-learning-keyword .xr-learning-label { color:#ffda76; display:block; margin-bottom:3px; }
+        model-viewer[ar-status="object-placed"] button.hotspot {
+            font-size:16px; font-weight:800; line-height:1; text-shadow:none;
+            background:#182638; color:white;
+        }
+        model-viewer[ar-status="object-placed"] button.hotspot.active {
+            background:var(--accent); color:white; box-shadow:0 0 0 3px #ffffff60;
+        }
+        model-viewer[ar-status="object-placed"] button.hotspot.visited:not(.active) {
+            background:#f3fff7; color:#146534; border-color:#15803d;
+        }
+
     </style>
 </head>
 
@@ -2626,7 +2663,23 @@ button.hotspot::after {
                             <span data-i18n="viewAR">Lihat dalam AR</span>
                         </button>
 
+
+                        <div class="xr-learning" id="xrLearning">
+                            <div class="xr-learning-hint" id="xrHint">Tekan nombor pada sel untuk melihat fungsi.</div>
+                            <section class="xr-learning-panel" id="xrPanel" hidden aria-live="polite">
+                                <button type="button" class="xr-learning-close" id="xrClose" aria-label="Tutup">×</button>
+                                <div class="xr-learning-label" id="xrNumber"></div>
+                                <h3 id="xrName"></h3>
+                                <div class="xr-learning-label" id="xrFunctionLabel"></div>
+                                <ul id="xrFunctions"></ul>
+                                <div class="xr-learning-keyword"><span class="xr-learning-label" id="xrKeywordLabel"></span><span id="xrKeyword"></span></div>
+                            </section>
+                        </div>
                     </model-viewer>
+                    <button class="ar-btn" id="launchIOSAR" type="button" hidden>
+                        <svg fill="none" stroke="currentColor" stroke-width="1.8"><use href="#icon-ar"/></svg>
+                        <span data-i18n="viewAR">Lihat dalam AR</span>
+                    </button>
 
                     <div class="model-loading" id="modelLoading">
                         <div class="spinner"></div>
@@ -3087,6 +3140,13 @@ button.hotspot::after {
 
         const modelViewer = $('cell-model');
         const workspace = $('workspace-3d');
+        const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        $('launchIOSAR').addEventListener('click', () => {
+            const url = new URL('explorer-ios-ar.html', location.href);
+            url.searchParams.set('lang', currentLanguage);
+            location.assign(url.href);
+        });
         let arFeedbackState = 'idle';
         let arLaunchTimer;
         let arSessionObserved = false;
@@ -3120,7 +3180,7 @@ button.hotspot::after {
         }
         function refreshARFeedback() {
             if (arFeedbackState === 'idle' || arFeedbackState === 'ready') {
-                setARFeedback(modelViewer.canActivateAR ? 'ready' : 'idle');
+                setARFeedback((isAppleMobile && currentCellMode === 'animal') || modelViewer.canActivateAR ? 'ready' : 'idle');
             }
         }
         $('launchAR').addEventListener('click', () => {
@@ -3137,6 +3197,11 @@ button.hotspot::after {
         }, true);
         modelViewer.addEventListener('ar-status', event => {
             const status = event.detail.status;
+            if (status === 'object-placed') {
+                resetXRPanel();
+            } else if (status === 'not-presenting' || status === 'failed' || status === 'session-started') {
+                resetXRPanel();
+            }
             if (status === 'session-started' || status === 'object-placed') {
                 arSessionObserved = true;
                 clearTimeout(arLaunchTimer);
@@ -3773,9 +3838,11 @@ button.hotspot::after {
 
                 button.textContent = item.number;
 
+                button.addEventListener('beforexrselect', event => event.preventDefault());
                 button.addEventListener('click', event => {
                     event.stopPropagation();
                     showInfo(item.key);
+                    showXRPanel(item.key);
                 });
 
                 modelViewer.appendChild(button);
@@ -3785,6 +3852,34 @@ button.hotspot::after {
             updateHotspots();
 
         }
+
+        function resetXRPanel() {
+            $('xrPanel').hidden = true;
+            $('xrHint').hidden = false;
+            $('xrHint').textContent = currentLanguage === 'ms'
+                ? 'Tekan nombor pada sel untuk melihat fungsi.'
+                : 'Tap a number on the cell to explore its function.';
+            $('xrClose').setAttribute('aria-label', currentLanguage === 'ms' ? 'Tutup' : 'Close');
+        }
+
+        function showXRPanel(key) {
+            if (modelViewer.getAttribute('ar-status') !== 'object-placed') return;
+            const item = learningData[key][currentLanguage];
+            const hotspot = hotspotData[currentCellMode].find(entry => entry.key === key);
+            $('xrPanel').dataset.cell = currentCellMode;
+            $('xrNumber').textContent = translations[currentLanguage].structure.toUpperCase() + ' ' + String(hotspot.number).padStart(2, '0');
+            $('xrFunctionLabel').textContent = currentLanguage === 'ms' ? 'FUNGSI STRUKTUR SEL' : 'CELL STRUCTURE FUNCTION';
+            $('xrName').textContent = item.name;
+            fillFunctionList($('xrFunctions'), item.functions);
+            $('xrKeywordLabel').textContent = translations[currentLanguage].keyword;
+            $('xrKeyword').textContent = item.keyword;
+            $('xrHint').hidden = true;
+            $('xrPanel').hidden = false;
+        }
+
+        $('xrLearning').addEventListener('beforexrselect', event => event.preventDefault());
+        $('xrLearning').addEventListener('click', event => event.stopPropagation());
+        $('xrClose').addEventListener('click', resetXRPanel);
 
         function updateHotspots() {
 
@@ -3855,11 +3950,14 @@ button.hotspot::after {
 
                 document.body.dataset.cell = mode;
 
-                const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-                const newSource =
-                    mode === 'plant'
-                        ? 'assets/plant_cell.glb'
-                        : (isAppleMobile ? 'assets/animal_cell_ios.glb' : 'assets/animal_cell.glb');
+                // Keep the original GLB in the normal 3D explorer on every device.
+                // Apple animal-cell AR opens the dedicated lightweight Quick Look launcher.
+                const useIOSLauncher = isAppleMobile && mode === 'animal';
+                $('launchIOSAR').hidden = !useIOSLauncher;
+                modelViewer.toggleAttribute('ar', !useIOSLauncher);
+                const newSource = mode === 'plant'
+                    ? 'assets/plant_cell.glb'
+                    : 'assets/animal_cell.glb';
 
                 if (modelViewer.getAttribute('src') !== newSource) {
 

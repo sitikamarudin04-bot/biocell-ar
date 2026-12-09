@@ -1,0 +1,2582 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>BioCell-AR - Log Masuk</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="assets/biocell-logo.png">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+
+        /* =========================================
+           BIOCELL-AR LOGIN VERSION 2
+           PREMIUM BILINGUAL LOGIN EDITION
+           ADAPTIVE SINGLE-SCREEN LAYOUT
+        ========================================= */
+
+        :root {
+            --primary: #0284c7;
+            --secondary: #2563eb;
+            --purple: #4f46e5;
+            --dark: #102344;
+            --muted: #64748b;
+            --border: #dbe5ef;
+            --light: #eff6ff;
+            --white: #ffffff;
+            --danger: #dc2626;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: var(--dark);
+            background: var(--light);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button,
+        a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 4px;
+        }
+
+
+        /* =========================================
+           MAIN SPLIT-SCREEN LAYOUT
+        ========================================= */
+
+        .auth-layout {
+            display: grid;
+            grid-template-columns: 46% 54%;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+
+        /* =========================================
+           LEFT BRANDING PANEL
+        ========================================= */
+
+        .brand-panel {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            overflow: hidden;
+            min-width: 0;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(3, 20, 46, 0.38),
+                    rgba(5, 37, 78, 0.30)
+                ),
+                url('assets/biocellar-background.png');
+
+            background-size: cover;
+            background-position: center;
+            color: white;
+        }
+
+        .brand-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                circle at 50% 35%,
+                rgba(56, 189, 248, 0.13),
+                transparent 60%
+            );
+            pointer-events: none;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 570px;
+            text-align: center;
+            animation: fadeUp 0.8s ease both;
+        }
+
+
+        /* =========================================
+           LOGO & ANIMATED ORBITS
+        ========================================= */
+
+        .logo-stage {
+            position: relative;
+            width: min(350px, 100%);
+            aspect-ratio: 1;
+            margin: 0 auto 25px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-stage::before {
+            content: '';
+            position: absolute;
+            inset: 8%;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                rgba(56, 189, 248, 0.15),
+                transparent 70%
+            );
+        }
+
+        .orbit {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(125, 211, 252, 0.22);
+            pointer-events: none;
+        }
+
+        .orbit-one {
+            inset: 5%;
+            border-style: dashed;
+            animation: rotateOrbit 32s linear infinite;
+        }
+
+        .orbit-two {
+            inset: 13%;
+            animation: rotateOrbit 24s linear infinite reverse;
+        }
+
+        .orbit-three {
+            inset: 22%;
+            border-color: rgba(125, 211, 252, 0.12);
+        }
+
+        .orbit-one::after,
+        .orbit-two::after {
+            content: '';
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #67e8f9;
+            box-shadow: 0 0 16px #38bdf8;
+        }
+
+        .orbit-one::after {
+            top: 14%;
+            left: 14%;
+        }
+
+        .orbit-two::after {
+            bottom: 9%;
+            right: 18%;
+        }
+
+        .brand-logo {
+            position: relative;
+            z-index: 3;
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+
+            filter: drop-shadow(
+                0 0 22px rgba(56, 189, 248, 0.28)
+            );
+
+            animation: logoFloat 5s ease-in-out infinite;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            padding: 9px 17px;
+            margin-bottom: 19px;
+
+            border: 1px solid rgba(125, 211, 252, 0.3);
+            border-radius: 50px;
+
+            background: rgba(14, 165, 233, 0.14);
+            color: #bae6fd;
+
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            line-height: 1.5;
+        }
+
+        .brand-title {
+            font-size: clamp(30px, 3vw, 44px);
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 15px;
+        }
+
+        .brand-description {
+            max-width: 460px;
+            margin: 0 auto 27px;
+
+            color: #dbeafe;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+
+        /* =========================================
+           BRAND FEATURE PILLS
+        ========================================= */
+
+        .brand-features {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .feature-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            padding: 10px 13px;
+            border-radius: 11px;
+
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+
+            font-size: 12px;
+            font-weight: 600;
+            color: #e0f2fe;
+        }
+
+        .feature-pill svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            color: #7dd3fc;
+        }
+
+
+        /* =========================================
+           FLOATING PARTICLES
+        ========================================= */
+
+        .particle {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #67e8f9;
+            box-shadow: 0 0 14px #38bdf8;
+            opacity: 0.5;
+            pointer-events: none;
+
+            animation: particleFloat 6s ease-in-out infinite;
+        }
+
+        .particle.p1 {
+            top: 14%;
+            left: 12%;
+        }
+
+        .particle.p2 {
+            top: 28%;
+            right: 10%;
+            animation-delay: -2s;
+        }
+
+        .particle.p3 {
+            bottom: 17%;
+            left: 18%;
+            animation-delay: -4s;
+        }
+
+        .particle.p4 {
+            bottom: 28%;
+            right: 14%;
+            animation-delay: -1s;
+        }
+
+
+        /* =========================================
+           RIGHT LOGIN PANEL
+        ========================================= */
+
+        .form-panel {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: 25px 40px;
+
+            background:
+                radial-gradient(
+                    circle at 90% 5%,
+                    rgba(186, 230, 253, 0.3),
+                    transparent 35%
+                ),
+                linear-gradient(
+                    145deg,
+                    #f8fafc,
+                    #eff6ff
+                );
+        }
+
+
+        /* =========================================
+           TOP NAVIGATION
+        ========================================= */
+
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+
+            text-decoration: none;
+            color: var(--muted);
+
+            font-size: 13px;
+            font-weight: 600;
+            transition: color 0.25s ease;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .back-link svg {
+            width: 18px;
+            height: 18px;
+        }
+
+
+        /* =========================================
+           LANGUAGE SWITCHER
+        ========================================= */
+
+        .language-switcher {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px;
+
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+
+            box-shadow: 0 4px 15px
+                        rgba(15, 23, 42, 0.03);
+        }
+
+        .lang-btn {
+            min-width: 42px;
+            min-height: 34px;
+
+            padding: 7px 10px;
+            border: none;
+            border-radius: 9px;
+
+            background: transparent;
+            color: var(--muted);
+
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+
+            transition: all 0.25s ease;
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(
+                135deg,
+                var(--primary),
+                var(--secondary)
+            );
+
+            color: white;
+
+            box-shadow: 0 4px 10px
+                        rgba(37, 99, 235, 0.2);
+        }
+
+
+        /* =========================================
+           LOGIN CARD
+        ========================================= */
+
+        .form-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 490px;
+            min-width: 0;
+
+            padding: 36px;
+
+            border: 1px solid #e0eaf4;
+            border-radius: 26px;
+
+            background: rgba(255, 255, 255, 0.97);
+
+            box-shadow:
+                0 20px 60px rgba(30, 64, 175, 0.08),
+                0 4px 15px rgba(15, 23, 42, 0.03);
+
+            animation: fadeUp 0.7s ease both;
+        }
+
+        .login-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 56px;
+            height: 56px;
+            margin-bottom: 18px;
+
+            border: 1px solid #bfdbfe;
+            border-radius: 16px;
+
+            background: linear-gradient(
+                135deg,
+                #e0f2fe,
+                #dbeafe
+            );
+
+            color: var(--secondary);
+        }
+
+        .login-icon svg {
+            width: 29px;
+            height: 29px;
+        }
+
+        .login-title {
+            font-size: 32px;
+            line-height: 1.2;
+            font-weight: 900;
+            letter-spacing: -0.8px;
+            margin-bottom: 9px;
+        }
+
+        .login-subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 27px;
+        }
+
+
+        /* =========================================
+           FORM INPUTS
+        ========================================= */
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .required {
+            color: #ef4444;
+        }
+
+        .input-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+
+            width: 19px;
+            height: 19px;
+
+            color: #94a3b8;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .input-container input {
+            width: 100%;
+            min-height: 50px;
+
+            padding: 12px 45px;
+
+            border: 1px solid var(--border);
+            border-radius: 12px;
+
+            background: #f8fafc;
+            color: var(--dark);
+
+            font-size: 14px;
+
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .input-container input::placeholder {
+            color: #94a3b8;
+        }
+
+        .input-container input:focus {
+            border-color: #38bdf8;
+            background: white;
+
+            box-shadow: 0 0 0 4px
+                        rgba(56, 189, 248, 0.11);
+        }
+
+        .input-container:focus-within .input-icon {
+            color: var(--primary);
+        }
+
+
+        /* =========================================
+           SHOW / HIDE PASSWORD
+        ========================================= */
+
+        .toggle-password {
+            position: absolute;
+            right: 7px;
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 40px;
+            height: 40px;
+
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+
+            color: #94a3b8;
+            cursor: pointer;
+        }
+
+        .toggle-password:hover {
+            background: #e0f2fe;
+            color: var(--primary);
+        }
+
+        .toggle-password svg {
+            width: 19px;
+            height: 19px;
+        }
+
+
+        /* =========================================
+           LOGIN FEEDBACK
+        ========================================= */
+
+        .form-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+
+            padding: 12px 14px;
+            margin-bottom: 18px;
+
+            border: 1px solid #fecaca;
+            border-radius: 11px;
+
+            background: #fef2f2;
+            color: #b91c1c;
+
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .form-message[hidden] {
+            display: none;
+        }
+
+        .form-message svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+
+        /* =========================================
+           LOGIN BUTTON
+        ========================================= */
+
+        .login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+
+            width: 100%;
+            min-height: 50px;
+            padding: 13px 18px;
+            margin-top: 25px;
+
+            border: none;
+            border-radius: 12px;
+
+            background: linear-gradient(
+                110deg,
+                #0284c7,
+                #2563eb,
+                #4f46e5
+            );
+
+            color: white;
+
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+
+            box-shadow: 0 8px 20px
+                        rgba(37, 99, 235, 0.22);
+
+            transition:
+                transform 0.25s ease,
+                box-shadow 0.25s ease,
+                opacity 0.25s ease;
+        }
+
+        .login-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+
+            box-shadow: 0 12px 25px
+                        rgba(37, 99, 235, 0.3);
+        }
+
+        .login-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.75;
+            cursor: wait;
+        }
+
+        .login-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .spinner {
+            display: none;
+            width: 19px;
+            height: 19px;
+
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-top-color: white;
+            border-radius: 50%;
+
+            animation: spin 0.7s linear infinite;
+        }
+
+        .login-btn.loading .spinner {
+            display: block;
+        }
+
+        .login-btn.loading .button-arrow {
+            display: none;
+        }
+
+
+        /* =========================================
+           REGISTER LINK
+        ========================================= */
+
+        .register-link {
+            margin-top: 25px;
+            padding-top: 20px;
+
+            border-top: 1px solid #e2e8f0;
+
+            text-align: center;
+            color: var(--muted);
+
+            font-size: 13px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .register-link a {
+            display: inline-block;
+
+            color: var(--secondary);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* =========================================
+           FOOTER
+        ========================================= */
+
+        .form-footer {
+            margin-top: 20px;
+            text-align: center;
+
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+
+        /* =========================================
+           ANIMATIONS
+        ========================================= */
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes logoFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes rotateOrbit {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes particleFloat {
+            0%, 100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+
+            50% {
+                transform: translateY(-18px);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+
+        /* =========================================
+           ADAPTIVE SINGLE-SCREEN LAYOUT
+
+           No Scroll When Possible,
+           Scroll When Necessary.
+        ========================================= */
+
+
+        /* COMPACT MODE */
+
+        @media (min-width: 761px)
+               and (max-height: 850px) {
+
+            .brand-panel {
+                padding: 28px 25px;
+            }
+
+            .logo-stage {
+                width: min(290px, 100%);
+                margin-bottom: 12px;
+            }
+
+            .brand-badge {
+                padding: 7px 13px;
+                margin-bottom: 12px;
+            }
+
+            .brand-title {
+                font-size: clamp(26px, 2.8vw, 36px);
+                margin-bottom: 10px;
+            }
+
+            .brand-description {
+                font-size: 14px;
+                line-height: 1.65;
+                margin-bottom: 20px;
+            }
+
+            .brand-features {
+                gap: 8px;
+            }
+
+            .feature-pill {
+                padding: 8px 11px;
+                font-size: 11px;
+            }
+
+            .form-panel {
+                padding: 16px 30px;
+            }
+
+            .form-navigation {
+                margin-bottom: 12px;
+            }
+
+            .login-card {
+                padding: 30px;
+                border-radius: 23px;
+            }
+
+            .login-icon {
+                width: 48px;
+                height: 48px;
+                margin-bottom: 13px;
+            }
+
+            .login-title {
+                font-size: 29px;
+            }
+
+            .login-subtitle {
+                margin-bottom: 22px;
+            }
+
+            .input-group {
+                margin-bottom: 16px;
+            }
+
+            .input-container input {
+                min-height: 46px;
+            }
+
+            .login-btn {
+                min-height: 46px;
+                margin-top: 20px;
+            }
+
+            .register-link {
+                margin-top: 20px;
+                padding-top: 16px;
+            }
+
+            .form-footer {
+                margin-top: 12px;
+            }
+
+        }
+
+
+        /* EXTRA COMPACT MODE */
+
+        @media (min-width: 761px)
+               and (max-height: 750px) {
+
+            .brand-panel {
+                padding: 20px;
+            }
+
+            .logo-stage {
+                width: min(250px, 100%);
+                margin-bottom: 8px;
+            }
+
+            .brand-title {
+                font-size: 28px;
+                margin-bottom: 8px;
+            }
+
+            .brand-description {
+                font-size: 13px;
+                margin-bottom: 14px;
+            }
+
+            .form-panel {
+                padding: 12px 25px;
+            }
+
+            .form-navigation {
+                margin-bottom: 10px;
+            }
+
+            .login-card {
+                padding: 26px 30px;
+            }
+
+            .login-icon {
+                width: 44px;
+                height: 44px;
+                margin-bottom: 11px;
+            }
+
+            .login-title {
+                font-size: 28px;
+            }
+
+            .login-subtitle {
+                font-size: 13px;
+                margin-bottom: 20px;
+            }
+
+            .input-group {
+                margin-bottom: 14px;
+            }
+
+            .input-container input {
+                min-height: 44px;
+            }
+
+            .login-btn {
+                margin-top: 18px;
+            }
+
+            .register-link {
+                margin-top: 18px;
+                padding-top: 14px;
+            }
+
+            .form-footer {
+                margin-top: 10px;
+            }
+
+        }
+
+
+        /* SHORT DESKTOP VIEWPORT */
+
+        @media (min-width: 761px)
+               and (max-height: 600px) {
+
+            .logo-stage {
+                width: min(190px, 100%);
+            }
+
+            .brand-title {
+                font-size: 25px;
+            }
+
+            .brand-description {
+                margin-bottom: 12px;
+            }
+
+            .login-card {
+                padding: 22px 25px;
+            }
+
+            .login-icon {
+                width: 40px;
+                height: 40px;
+                margin-bottom: 9px;
+            }
+
+            .login-title {
+                font-size: 26px;
+            }
+
+            .login-subtitle {
+                margin-bottom: 16px;
+            }
+
+            .input-group {
+                margin-bottom: 12px;
+            }
+
+            .login-btn {
+                margin-top: 15px;
+            }
+
+            .register-link {
+                margin-top: 15px;
+                padding-top: 12px;
+            }
+
+        }
+
+
+        /* SMALLER LAPTOP / TABLET LANDSCAPE */
+
+        @media (min-width: 761px)
+               and (max-width: 1050px) {
+
+            .auth-layout {
+                grid-template-columns: 42% 58%;
+            }
+
+            .brand-panel {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .form-panel {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .brand-title {
+                font-size: 27px;
+            }
+
+            .brand-features {
+                gap: 6px;
+            }
+
+        }
+
+
+        /* TABLET PORTRAIT & MOBILE */
+
+        @media (max-width: 760px) {
+
+            .auth-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel {
+                padding: 22px 18px 27px;
+            }
+
+            .logo-stage {
+                width: 150px;
+                margin-bottom: 10px;
+            }
+
+            .brand-badge {
+                font-size: 9px;
+                padding: 6px 12px;
+                margin-bottom: 12px;
+            }
+
+            .brand-title {
+                font-size: 27px;
+                margin-bottom: 10px;
+            }
+
+            .brand-description {
+                max-width: 370px;
+                font-size: 13px;
+                line-height: 1.7;
+                margin-bottom: 0;
+            }
+
+            .brand-features {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 18px 16px 24px;
+            }
+
+            .form-navigation {
+                margin-bottom: 17px;
+            }
+
+            .login-card {
+                max-width: 490px;
+                padding: 25px 22px;
+                border-radius: 22px;
+            }
+
+            .login-icon {
+                width: 46px;
+                height: 46px;
+                margin-bottom: 14px;
+            }
+
+            .login-title {
+                font-size: 28px;
+            }
+
+            .login-subtitle {
+                font-size: 13px;
+                margin-bottom: 22px;
+            }
+
+            .input-container input {
+                min-height: 48px;
+                font-size: 16px;
+            }
+
+            .login-btn {
+                min-height: 48px;
+            }
+
+            .register-link {
+                margin-top: 20px;
+                padding-top: 17px;
+            }
+
+            .form-footer {
+                margin-top: 18px;
+            }
+
+        }
+
+
+        /* SMALL MOBILE */
+
+        @media (max-width: 380px) {
+
+            .brand-title {
+                font-size: 24px;
+            }
+
+            .form-panel {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .login-card {
+                padding: 23px 18px;
+            }
+
+            .login-title {
+                font-size: 25px;
+            }
+
+            .back-link {
+                font-size: 12px;
+            }
+
+        }
+
+
+        /* ACCESSIBILITY */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <main class="auth-layout">
+
+        <!-- =====================================
+             LEFT BRANDING PANEL
+        ====================================== -->
+
+        <section class="brand-panel">
+
+            <span class="particle p1"
+                  aria-hidden="true"></span>
+
+            <span class="particle p2"
+                  aria-hidden="true"></span>
+
+            <span class="particle p3"
+                  aria-hidden="true"></span>
+
+            <span class="particle p4"
+                  aria-hidden="true"></span>
+
+            <div class="brand-content">
+
+                <div class="logo-stage">
+
+                    <div class="orbit orbit-one"
+                         aria-hidden="true"></div>
+
+                    <div class="orbit orbit-two"
+                         aria-hidden="true"></div>
+
+                    <div class="orbit orbit-three"
+                         aria-hidden="true"></div>
+
+                    <img
+                        src="assets/biocell-logo.png"
+                        alt="BioCell-AR"
+                        class="brand-logo"
+                    >
+
+                </div>
+
+                <div class="brand-badge">
+
+                    <span aria-hidden="true">✨</span>
+
+                    <span id="brand-badge-text">
+                        PLATFORM PEMBELAJARAN AR KSSM
+                    </span>
+
+                </div>
+
+                <h2 class="brand-title"
+                    id="brand-title">
+
+                    Teroka. Belajar. Temui.
+
+                </h2>
+
+                <p class="brand-description"
+                   id="brand-desc">
+
+                    Teruskan pengembaraan anda dalam dunia
+                    biologi sel melalui pengalaman
+                    pembelajaran interaktif.
+
+                </p>
+
+
+                <!-- FEATURE PILLS -->
+
+                <div class="brand-features">
+
+                    <div class="feature-pill">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M12 2 3 7v10l9 5 9-5V7z"/>
+                            <path d="m3 7 9 5 9-5M12 12v10"/>
+
+                        </svg>
+
+                        <span id="feature-3d">
+                            3D Interaktif
+                        </span>
+
+                    </div>
+
+                    <div class="feature-pill">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M8 3H3v5M16 3h5v5
+                                     M3 16v5h5M21 16v5h-5"/>
+
+                            <rect x="8" y="8"
+                                  width="8" height="8"
+                                  rx="2"/>
+
+                        </svg>
+
+                        <span id="feature-ar">
+                            Realiti Terimbuh
+                        </span>
+
+                    </div>
+
+                    <div class="feature-pill">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M6 7h12a4 4 0 0 1 4 4
+                                     l-1 5a3 3 0 0 1-5 1
+                                     l-2-2h-4l-2 2a3 3 0 0 1-5-1
+                                     l-1-5a4 4 0 0 1 4-4z"/>
+
+                            <path d="M7 9v5M4.5 11.5h5"/>
+
+                            <circle cx="17" cy="10" r=".7"/>
+                            <circle cx="19" cy="13" r=".7"/>
+
+                        </svg>
+
+                        <span id="feature-game">
+                            Gamifikasi
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             RIGHT LOGIN PANEL
+        ====================================== -->
+
+        <section class="form-panel">
+
+
+            <!-- TOP NAVIGATION -->
+
+            <nav class="form-navigation">
+
+                <a href="index.html"
+                   class="back-link">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="m12 19-7-7 7-7"/>
+                        <path d="M5 12h14"/>
+
+                    </svg>
+
+                    <span id="back-text">
+                        Kembali ke Utama
+                    </span>
+
+                </a>
+
+
+                <!-- LANGUAGE SWITCHER -->
+
+                <div class="language-switcher"
+                     id="language-switcher"
+                     role="group"
+                     aria-label="Pilihan bahasa">
+
+                    <button type="button"
+                            id="btn-ms"
+                            class="lang-btn active"
+                            aria-pressed="true"
+                            onclick="setLanguage('ms')">
+
+                        BM
+
+                    </button>
+
+                    <button type="button"
+                            id="btn-en"
+                            class="lang-btn"
+                            aria-pressed="false"
+                            onclick="setLanguage('en')">
+
+                        EN
+
+                    </button>
+
+                </div>
+
+            </nav>
+
+
+            <!-- LOGIN CARD -->
+
+            <div class="form-wrapper">
+
+                <div class="login-card">
+
+                    <div class="login-icon">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M14 3h5a2 2 0 0 1 2 2
+                                     v14a2 2 0 0 1-2 2h-5"/>
+
+                            <path d="m10 7 5 5-5 5"/>
+                            <path d="M15 12H3"/>
+
+                        </svg>
+
+                    </div>
+
+                    <h1 class="login-title"
+                        id="login-title">
+
+                        Selamat Kembali!
+
+                    </h1>
+
+                    <p class="login-subtitle"
+                       id="login-subtitle">
+
+                        Log masuk ke akaun pelajar anda
+                        untuk meneruskan pembelajaran
+                        interaktif bersama BioCell-AR.
+
+                    </p>
+
+
+                    <!-- ERROR MESSAGE -->
+
+                    <div class="form-message"
+                         id="error-msg"
+                         role="alert"
+                         hidden>
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 8v5"/>
+                            <path d="M12 16h.01"/>
+
+                        </svg>
+
+                        <span id="error-text"></span>
+
+                    </div>
+
+
+                    <!-- LOGIN FORM -->
+
+                    <form id="loginForm">
+
+
+                        <!-- USERNAME -->
+
+                        <div class="input-group">
+
+                            <label for="username">
+
+                                <span id="username-label">
+                                    Nama Pengguna / ID Pelajar
+                                </span>
+
+                                <span class="required"
+                                      aria-hidden="true">*</span>
+
+                            </label>
+
+                            <div class="input-container">
+
+                                <svg class="input-icon"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
+                                     aria-hidden="true">
+
+                                    <circle cx="12" cy="8" r="4"/>
+
+                                    <path d="M4 21v-2
+                                             a8 8 0 0 1 16 0v2"/>
+
+                                </svg>
+
+                                <input
+                                    type="text"
+                                    id="username"
+                                    name="username"
+                                    placeholder="Cth: sitinur04"
+                                    autocomplete="username"
+                                    autocapitalize="none"
+                                    spellcheck="false"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PASSWORD -->
+
+                        <div class="input-group">
+
+                            <label for="password">
+
+                                <span id="password-label">
+                                    Kata Laluan
+                                </span>
+
+                                <span class="required"
+                                      aria-hidden="true">*</span>
+
+                            </label>
+
+                            <div class="input-container">
+
+                                <svg class="input-icon"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <rect x="5" y="10"
+                                          width="14" height="11"
+                                          rx="3"/>
+
+                                    <path d="M8 10V7
+                                             a4 4 0 0 1 8 0v3"/>
+
+                                    <path d="M12 14v3"/>
+
+                                </svg>
+
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Masukkan kata laluan"
+                                    autocomplete="current-password"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    class="toggle-password"
+                                    id="toggle-password"
+                                    onclick="togglePasswordVisibility()"
+                                    aria-label="Tunjukkan kata laluan"
+                                    aria-controls="password"
+                                    aria-pressed="false"
+                                    title="Tunjukkan kata laluan">
+
+                                    <svg id="eye-icon"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         aria-hidden="true">
+
+                                        <path d="M2 12s3.5-7 10-7
+                                                 10 7 10 7
+                                                 -3.5 7-10 7
+                                                 -10-7-10-7z"/>
+
+                                        <circle cx="12"
+                                                cy="12"
+                                                r="3"/>
+
+                                    </svg>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- LOGIN BUTTON -->
+
+                        <button type="submit"
+                                class="login-btn"
+                                id="submitBtn">
+
+                            <span class="spinner"
+                                  aria-hidden="true"></span>
+
+                            <span id="submit-text">
+                                Log Masuk
+                            </span>
+
+                            <svg class="button-arrow"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+
+                                <path d="M5 12h14"/>
+                                <path d="m12 5 7 7-7 7"/>
+
+                            </svg>
+
+                        </button>
+
+                    </form>
+
+
+                    <!-- REGISTER LINK -->
+
+                    <div class="register-link">
+
+                        <span id="register-text">
+                            Belum ada akaun?
+                        </span>
+
+                        <a href="register.html"
+                           id="register-link-text">
+
+                            Daftar di sini
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <footer class="form-footer"
+                    id="footer-text">
+
+                BioCell-AR • Platform Pembelajaran
+                Sains Tingkatan 1
+
+            </footer>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script>
+
+        /* =========================================
+           SUPABASE CONNECTION
+        ========================================= */
+
+        const SUPABASE_URL =
+            'https://jzsbpfbeggaozvvguzwx.supabase.co';
+
+        const SUPABASE_ANON_KEY =
+            'sb_publishable_1I8UsIoz_NbyDszEY2r2QA_C8_luUgs';
+
+        const supabaseClient = window.supabase
+            ? window.supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_ANON_KEY
+            )
+            : null;
+
+
+        /* =========================================
+           DOM ELEMENTS
+        ========================================= */
+
+        const loginForm =
+            document.getElementById('loginForm');
+
+        const usernameInput =
+            document.getElementById('username');
+
+        const passwordInput =
+            document.getElementById('password');
+
+        const submitBtn =
+            document.getElementById('submitBtn');
+
+        const submitText =
+            document.getElementById('submit-text');
+
+        const errorMsg =
+            document.getElementById('error-msg');
+
+        const errorText =
+            document.getElementById('error-text');
+
+        const togglePassword =
+            document.getElementById('toggle-password');
+
+        const eyeIcon =
+            document.getElementById('eye-icon');
+
+
+        /* =========================================
+           LANGUAGE SETTINGS
+        ========================================= */
+
+        const LANGUAGE_KEY = 'biocellLanguage';
+
+        let currentLanguage = 'ms';
+
+        let isLoading = false;
+
+        let currentErrorKey = null;
+
+
+        /* =========================================
+           BILINGUAL TRANSLATIONS
+        ========================================= */
+
+        const translations = {
+
+            ms: {
+
+                pageTitle:
+                    'BioCell-AR - Log Masuk',
+
+                'brand-badge-text':
+                    'PLATFORM PEMBELAJARAN AR KSSM',
+
+                'brand-title':
+                    'Teroka. Belajar. Temui.',
+
+                'brand-desc':
+                    'Teruskan pengembaraan anda dalam dunia biologi sel melalui pengalaman pembelajaran interaktif.',
+
+                'feature-3d':
+                    '3D Interaktif',
+
+                'feature-ar':
+                    'Realiti Terimbuh',
+
+                'feature-game':
+                    'Gamifikasi',
+
+                'back-text':
+                    'Kembali ke Utama',
+
+                'login-title':
+                    'Selamat Kembali!',
+
+                'login-subtitle':
+                    'Log masuk ke akaun pelajar anda untuk meneruskan pembelajaran interaktif bersama BioCell-AR.',
+
+                'username-label':
+                    'Nama Pengguna / ID Pelajar',
+
+                'password-label':
+                    'Kata Laluan',
+
+                'register-text':
+                    'Belum ada akaun?',
+
+                'register-link-text':
+                    'Daftar di sini',
+
+                'footer-text':
+                    'BioCell-AR • Platform Pembelajaran Sains Tingkatan 1',
+
+                usernamePlaceholder:
+                    'Cth: sitinur04',
+
+                passwordPlaceholder:
+                    'Masukkan kata laluan',
+
+                loginButton:
+                    'Log Masuk',
+
+                loadingButton:
+                    'Sedang Log Masuk...',
+
+                showPassword:
+                    'Tunjukkan kata laluan',
+
+                hidePassword:
+                    'Sembunyikan kata laluan',
+
+                languageLabel:
+                    'Pilihan bahasa',
+
+                usernameRequired:
+                    'Sila masukkan nama pengguna atau ID pelajar.',
+
+                passwordRequired:
+                    'Sila masukkan kata laluan.',
+
+                invalidCredentials:
+                    'Nama pengguna atau kata laluan tidak tepat. Sila cuba lagi.',
+
+                emailNotConfirmed:
+                    'Akaun anda belum disahkan. Sila hubungi guru atau pentadbir sistem.',
+
+                networkError:
+                    'Sambungan internet bermasalah. Sila semak sambungan anda dan cuba lagi.',
+
+                tooManyRequests:
+                    'Terlalu banyak percubaan log masuk. Sila tunggu sebentar sebelum mencuba lagi.',
+
+                serviceUnavailable:
+                    'Perkhidmatan log masuk tidak dapat dihubungi. Sila cuba lagi.',
+
+                generalError:
+                    'Log masuk tidak berjaya. Sila cuba lagi.'
+
+            },
+
+            en: {
+
+                pageTitle:
+                    'BioCell-AR - Login',
+
+                'brand-badge-text':
+                    'KSSM AR LEARNING PLATFORM',
+
+                'brand-title':
+                    'Explore. Learn. Discover.',
+
+                'brand-desc':
+                    'Continue your journey into the world of cell biology through an interactive learning experience.',
+
+                'feature-3d':
+                    'Interactive 3D',
+
+                'feature-ar':
+                    'Augmented Reality',
+
+                'feature-game':
+                    'Gamification',
+
+                'back-text':
+                    'Back to Home',
+
+                'login-title':
+                    'Welcome Back!',
+
+                'login-subtitle':
+                    'Log in to your student account to continue your interactive learning journey with BioCell-AR.',
+
+                'username-label':
+                    'Username / Student ID',
+
+                'password-label':
+                    'Password',
+
+                'register-text':
+                    "Don't have an account?",
+
+                'register-link-text':
+                    'Register here',
+
+                'footer-text':
+                    'BioCell-AR • Form 1 Science Learning Platform',
+
+                usernamePlaceholder:
+                    'E.g. sitinur04',
+
+                passwordPlaceholder:
+                    'Enter your password',
+
+                loginButton:
+                    'Log In',
+
+                loadingButton:
+                    'Logging In...',
+
+                showPassword:
+                    'Show password',
+
+                hidePassword:
+                    'Hide password',
+
+                languageLabel:
+                    'Language selection',
+
+                usernameRequired:
+                    'Please enter your username or student ID.',
+
+                passwordRequired:
+                    'Please enter your password.',
+
+                invalidCredentials:
+                    'Incorrect username or password. Please try again.',
+
+                emailNotConfirmed:
+                    'Your account has not been verified. Please contact your teacher or system administrator.',
+
+                networkError:
+                    'There is an internet connection problem. Please check your connection and try again.',
+
+                tooManyRequests:
+                    'Too many login attempts. Please wait a moment before trying again.',
+
+                serviceUnavailable:
+                    'The login service is unavailable. Please try again.',
+
+                generalError:
+                    'Login was unsuccessful. Please try again.'
+
+            }
+
+        };
+
+
+        /* =========================================
+           CHANGE LANGUAGE
+        ========================================= */
+
+        function setLanguage(language) {
+
+            if (language === 'bm') {
+                language = 'ms';
+            }
+
+            if (!translations[language]) {
+                language = 'ms';
+            }
+
+            currentLanguage = language;
+
+            const t = translations[language];
+
+            document.documentElement.lang = language;
+
+            document.title = t.pageTitle;
+
+            try {
+
+                localStorage.setItem(
+                    LANGUAGE_KEY,
+                    language
+                );
+
+            } catch (error) {
+
+                console.warn(
+                    'Unable to save language preference.',
+                    error
+                );
+
+            }
+
+            const textIds = [
+
+                'brand-badge-text',
+                'brand-title',
+                'brand-desc',
+                'feature-3d',
+                'feature-ar',
+                'feature-game',
+                'back-text',
+                'login-title',
+                'login-subtitle',
+                'username-label',
+                'password-label',
+                'register-text',
+                'register-link-text',
+                'footer-text'
+
+            ];
+
+            textIds.forEach(function(id) {
+
+                const element =
+                    document.getElementById(id);
+
+                if (element) {
+                    element.textContent = t[id];
+                }
+
+            });
+
+            usernameInput.placeholder =
+                t.usernamePlaceholder;
+
+            passwordInput.placeholder =
+                t.passwordPlaceholder;
+
+            usernameInput.setCustomValidity('');
+            passwordInput.setCustomValidity('');
+
+            document
+                .getElementById('language-switcher')
+                .setAttribute(
+                    'aria-label',
+                    t.languageLabel
+                );
+
+            const bmButton =
+                document.getElementById('btn-ms');
+
+            const enButton =
+                document.getElementById('btn-en');
+
+            bmButton.classList.toggle(
+                'active',
+                language === 'ms'
+            );
+
+            enButton.classList.toggle(
+                'active',
+                language === 'en'
+            );
+
+            bmButton.setAttribute(
+                'aria-pressed',
+                String(language === 'ms')
+            );
+
+            enButton.setAttribute(
+                'aria-pressed',
+                String(language === 'en')
+            );
+
+            submitText.textContent = isLoading
+                ? t.loadingButton
+                : t.loginButton;
+
+            updatePasswordToggle();
+
+            if (currentErrorKey) {
+
+                errorText.textContent =
+                    t[currentErrorKey] ||
+                    t.generalError;
+
+            }
+
+        }
+
+
+        /* =========================================
+           SHOW / HIDE PASSWORD
+        ========================================= */
+
+        function togglePasswordVisibility() {
+
+            passwordInput.type =
+                passwordInput.type === 'password'
+                    ? 'text'
+                    : 'password';
+
+            updatePasswordToggle();
+
+        }
+
+
+        function updatePasswordToggle() {
+
+            const isVisible =
+                passwordInput.type === 'text';
+
+            const t =
+                translations[currentLanguage];
+
+            if (isVisible) {
+
+                eyeIcon.innerHTML = `
+                    <path d="M3 3l18 18"/>
+                    <path d="M10.5 5.1
+                             A11 11 0 0 1 12 5
+                             c6.5 0 10 7 10 7
+                             a15 15 0 0 1-3 3.8"/>
+                    <path d="M6.2 6.2
+                             C3.5 8.5 2 12 2 12
+                             s3.5 7 10 7
+                             a10 10 0 0 0 5.8-1.8"/>
+                    <path d="M10 10
+                             a3 3 0 0 0 4 4"/>
+                `;
+
+            } else {
+
+                eyeIcon.innerHTML = `
+                    <path d="M2 12s3.5-7 10-7
+                             10 7 10 7
+                             -3.5 7-10 7
+                             -10-7-10-7z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                `;
+
+            }
+
+            const label = isVisible
+                ? t.hidePassword
+                : t.showPassword;
+
+            togglePassword.title = label;
+
+            togglePassword.setAttribute(
+                'aria-label',
+                label
+            );
+
+            togglePassword.setAttribute(
+                'aria-pressed',
+                String(isVisible)
+            );
+
+        }
+
+
+        /* =========================================
+           FORM VALIDATION
+        ========================================= */
+
+        usernameInput.addEventListener(
+            'invalid',
+            function() {
+
+                if (!usernameInput.value.trim()) {
+
+                    usernameInput.setCustomValidity(
+                        translations[currentLanguage]
+                            .usernameRequired
+                    );
+
+                }
+
+            }
+        );
+
+
+        passwordInput.addEventListener(
+            'invalid',
+            function() {
+
+                if (!passwordInput.value) {
+
+                    passwordInput.setCustomValidity(
+                        translations[currentLanguage]
+                            .passwordRequired
+                    );
+
+                }
+
+            }
+        );
+
+
+        usernameInput.addEventListener(
+            'input',
+            function() {
+
+                usernameInput.setCustomValidity('');
+
+                clearError();
+
+            }
+        );
+
+
+        passwordInput.addEventListener(
+            'input',
+            function() {
+
+                passwordInput.setCustomValidity('');
+
+                clearError();
+
+            }
+        );
+
+
+        /* =========================================
+           ERROR MESSAGE FUNCTIONS
+        ========================================= */
+
+        function showError(errorKey) {
+
+            currentErrorKey = errorKey;
+
+            const t =
+                translations[currentLanguage];
+
+            errorText.textContent =
+                t[errorKey] || t.generalError;
+
+            errorMsg.hidden = false;
+
+        }
+
+
+        function clearError() {
+
+            currentErrorKey = null;
+
+            errorText.textContent = '';
+
+            errorMsg.hidden = true;
+
+        }
+
+
+        function getFriendlyError(error) {
+
+            const message = String(
+                error?.message || ''
+            ).toLowerCase();
+
+            const code = String(
+                error?.code || ''
+            ).toLowerCase();
+
+
+            if (
+                code === 'invalid_credentials' ||
+                message.includes('invalid login credentials') ||
+                message.includes('invalid credentials')
+            ) {
+
+                return 'invalidCredentials';
+
+            }
+
+
+            if (
+                code === 'email_not_confirmed' ||
+                message.includes('email not confirmed')
+            ) {
+
+                return 'emailNotConfirmed';
+
+            }
+
+
+            if (
+                code === 'over_request_rate_limit' ||
+                error?.status === 429 ||
+                message.includes('rate limit') ||
+                message.includes('too many requests')
+            ) {
+
+                return 'tooManyRequests';
+
+            }
+
+
+            if (
+                message.includes('failed to fetch') ||
+                message.includes('network') ||
+                message.includes('fetch error')
+            ) {
+
+                return 'networkError';
+
+            }
+
+
+            return 'generalError';
+
+        }
+
+
+        /* =========================================
+           LOADING STATE
+        ========================================= */
+
+        function setLoading(loading) {
+
+            isLoading = loading;
+
+            submitBtn.disabled = loading;
+
+            usernameInput.readOnly = loading;
+
+            passwordInput.readOnly = loading;
+
+            submitBtn.classList.toggle(
+                'loading',
+                loading
+            );
+
+            loginForm.setAttribute(
+                'aria-busy',
+                String(loading)
+            );
+
+            submitText.textContent = loading
+
+                ? translations[currentLanguage]
+                    .loadingButton
+
+                : translations[currentLanguage]
+                    .loginButton;
+
+        }
+
+
+        /* =========================================
+           LOGIN WITH SUPABASE
+        ========================================= */
+
+        loginForm.addEventListener(
+            'submit',
+            async function(e) {
+
+                e.preventDefault();
+
+                if (isLoading) {
+                    return;
+                }
+
+                clearError();
+
+
+                /* GET FORM VALUES */
+
+                const username =
+                    usernameInput.value.trim();
+
+                const password =
+                    passwordInput.value;
+
+
+                /* VALIDATE INPUT */
+
+                if (!username) {
+
+                    showError('usernameRequired');
+
+                    usernameInput.focus();
+
+                    return;
+
+                }
+
+                if (!password) {
+
+                    showError('passwordRequired');
+
+                    passwordInput.focus();
+
+                    return;
+
+                }
+
+
+                /* CHECK SUPABASE CONNECTION */
+
+                if (!supabaseClient) {
+
+                    showError('serviceUnavailable');
+
+                    return;
+
+                }
+
+
+                /* ORIGINAL USERNAME TO EMAIL FORMAT */
+
+                const cleanUsernameForEmail =
+                    username
+                        .toLowerCase()
+                        .replace(/\s+/g, '');
+
+                const fakeEmail =
+                    cleanUsernameForEmail +
+                    '@biocellar.student';
+
+
+                setLoading(true);
+
+
+                try {
+
+                    /* SUPABASE AUTHENTICATION */
+
+                    const { data, error } =
+                        await supabaseClient.auth
+                            .signInWithPassword({
+
+                                email: fakeEmail,
+
+                                password: password
+
+                            });
+
+                    if (error) {
+                        throw error;
+                    }
+
+
+                    /* GET STUDENT PROFILE */
+
+                    const { data: userProfile,
+                            error: profileError } =
+
+                        await supabaseClient
+                            .from('profiles')
+                            .select('username, class')
+                            .eq('id', data.user.id)
+                            .maybeSingle();
+
+
+                    if (profileError) {
+
+                        console.warn(
+                            'Unable to retrieve student profile:',
+                            profileError
+                        );
+
+                    }
+
+
+                    /* SAVE STUDENT INFORMATION */
+
+                    localStorage.setItem(
+                        'biocell_username',
+                        username
+                    );
+
+
+                    if (
+                        userProfile &&
+                        userProfile.class
+                    ) {
+
+                        localStorage.setItem(
+                            'biocell_class',
+                            userProfile.class
+                        );
+
+                    } else {
+
+                        /* ORIGINAL FALLBACK CLASS */
+
+                        localStorage.setItem(
+                            'biocell_class',
+                            '1 Nilam'
+                        );
+
+                    }
+
+
+                    /* REDIRECT TO HOME PAGE */
+
+                    window.location.href = 'home.html?mode=individual';
+
+                } catch (error) {
+
+                    console.error(
+                        'BioCell-AR login error:',
+                        error
+                    );
+
+                    showError(
+                        getFriendlyError(error)
+                    );
+
+                    setLoading(false);
+
+                }
+
+            }
+        );
+
+
+        /* =========================================
+           INITIALISE LANGUAGE
+        ========================================= */
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            function() {
+
+                let savedLanguage = 'ms';
+
+                try {
+
+                    savedLanguage =
+                        localStorage.getItem(
+                            LANGUAGE_KEY
+                        ) || 'ms';
+
+                } catch (error) {
+
+                    console.warn(
+                        'Unable to retrieve language preference.',
+                        error
+                    );
+
+                }
+
+                setLanguage(savedLanguage);
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>

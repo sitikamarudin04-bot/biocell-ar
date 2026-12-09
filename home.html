@@ -1,0 +1,2724 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BioCell-AR | Dashboard Pembelajaran</title>
+
+    <style>
+        /* =========================================
+           1. GLOBAL SETTINGS
+        ========================================= */
+
+        :root {
+            --navy: #071426;
+            --dark: #10213e;
+            --cyan: #00d9f5;
+            --blue: #087de0;
+            --green: #16a34a;
+            --purple: #7444ee;
+            --white: #ffffff;
+            --muted: #a8bbd0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            color: var(--white);
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(3, 12, 30, 0.65),
+                    rgba(5, 20, 45, 0.40)
+                ),
+                url('assets/biocellar-background.png')
+                center / cover fixed no-repeat;
+            background-color: #061329;
+        }
+
+        button,
+        a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 4px;
+        }
+
+        svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        /* =========================================
+           2. PREMIUM NAVBAR
+        ========================================= */
+
+        .header-container {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(5, 14, 29, 0.94);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 217, 245, 0.22);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .navbar {
+            max-width: 1800px;
+            min-height: 82px;
+            padding: 12px 3%;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-shrink: 0;
+        }
+
+        .brand img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            color: white;
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: -0.8px;
+            white-space: nowrap;
+        }
+
+        .brand-name span {
+            color: #22d3ee;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            color: #a8b6ca;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 11px 13px;
+            border-radius: 12px;
+            white-space: nowrap;
+            transition: 0.25s ease;
+        }
+
+        .nav-item svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .nav-item:hover {
+            color: #67e8f9;
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .nav-item.active {
+            color: white;
+            background: linear-gradient(135deg, #00b9e7, #087de0);
+            box-shadow: 0 4px 18px rgba(0, 183, 255, 0.30);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        /* =========================================
+           3. LANGUAGE SWITCHER
+        ========================================= */
+
+        .lang-switcher {
+            display: flex;
+            gap: 3px;
+            padding: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(103, 232, 249, 0.25);
+            border-radius: 13px;
+        }
+
+        .lang-btn {
+            padding: 9px 12px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 800;
+            transition: 0.25s ease;
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, #00d9f5, #00a8e8);
+            color: #052238;
+            box-shadow: 0 0 14px rgba(0, 217, 245, 0.3);
+        }
+
+        /* =========================================
+           4. CLASSROOM MODE
+        ========================================= */
+
+        .class-mode {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .class-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 14px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 30px;
+            color: #bae6fd;
+            background: rgba(14, 165, 233, 0.1);
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .class-badge svg {
+            color: #38bdf8;
+        }
+
+        .exit-class {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 42px;
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .exit-class:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* =========================================
+           5. STUDENT PROFILE
+        ========================================= */
+
+        .profile-container {
+            position: relative;
+        }
+
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 230px;
+            padding: 6px 12px 6px 6px;
+            background: rgba(0, 183, 230, 0.08);
+            border: 1px solid rgba(0, 217, 245, 0.3);
+            border-radius: 40px;
+            color: white;
+            transition: 0.25s;
+        }
+
+        .profile-trigger:hover {
+            background: rgba(0, 183, 230, 0.16);
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d9f5, #087de0);
+            color: #06243e;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .profile-mini {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .profile-name {
+            max-width: 135px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .profile-role {
+            color: #22d3ee;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .chevron {
+            width: 15px;
+            height: 15px;
+            color: #94a3b8;
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 15px);
+            width: 290px;
+            max-width: calc(100vw - 30px);
+            padding: 22px;
+            background: #10243d;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 22px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+            animation: fadeUp 0.2s ease;
+        }
+
+        .profile-dropdown-header {
+            text-align: center;
+            padding-bottom: 17px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .avatar-large {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 12px;
+        }
+
+        .avatar-large svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .dropdown-name {
+            font-size: 18px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .dropdown-badge {
+            display: inline-block;
+            margin-top: 9px;
+            padding: 5px 12px;
+            background: rgba(56, 189, 248, 0.1);
+            color: #67e8f9;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .profile-details {
+            display: grid;
+            gap: 13px;
+            margin: 18px 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            color: #a8bbd0;
+        }
+
+        .detail-row strong {
+            color: white;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-row .status-active {
+            color: #4ade80;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid rgba(248, 113, 113, 0.25);
+            border-radius: 11px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        /* =========================================
+           6. HAMBURGER MENU
+        ========================================= */
+
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            align-items: center;
+            justify-content: center;
+            background: rgba(56, 189, 248, 0.08);
+            color: #67e8f9;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 12px;
+        }
+
+        .menu-toggle svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .mobile-exit {
+            display: none;
+        }
+
+        /* =========================================
+           7. MAIN DASHBOARD
+        ========================================= */
+
+        .dashboard {
+            width: min(1240px, 92%);
+            margin: 0 auto;
+            padding: clamp(22px, 4vh, 48px) 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: clamp(20px, 3vh, 32px);
+        }
+
+        /* =========================================
+           8. HERO SECTION
+        ========================================= */
+
+        .hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            text-align: center;
+            padding: clamp(24px, 4vh, 42px) 25px;
+            border-radius: 26px;
+            border: 1px solid rgba(103, 232, 249, 0.25);
+            background: linear-gradient(
+                120deg,
+                rgba(9, 36, 68, 0.95),
+                rgba(16, 36, 72, 0.90),
+                rgba(33, 24, 76, 0.88)
+            );
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.22);
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 300px;
+            height: 300px;
+            top: -180px;
+            left: -70px;
+            background: #00b7ff;
+            filter: blur(90px);
+            opacity: 0.22;
+            border-radius: 50%;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 260px;
+            height: 260px;
+            right: -60px;
+            bottom: -170px;
+            background: #8b5cf6;
+            filter: blur(80px);
+            opacity: 0.25;
+            border-radius: 50%;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(103, 232, 249, 0.22);
+            background: rgba(56, 189, 248, 0.08);
+            color: #a5e9fc;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-size: clamp(27px, 3.2vw, 43px);
+            line-height: 1.2;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .gradient-text {
+            color: #38bdf8;
+            background: linear-gradient(
+                90deg,
+                #22d3ee,
+                #60a5fa,
+                #c4b5fd
+            );
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-description {
+            color: #c2d5e8;
+            max-width: 850px;
+            margin: auto;
+            font-size: clamp(14px, 1.2vw, 17px);
+            line-height: 1.7;
+        }
+
+        /* =========================================
+           9. SECTION HEADING
+        ========================================= */
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .section-heading h2 {
+            font-size: clamp(19px, 2vw, 24px);
+            font-weight: 800;
+        }
+
+        .section-heading p {
+            color: #a8bbd0;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .module-count {
+            color: #a5e9fc;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 20px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* =========================================
+           10. PREMIUM LEARNING CARDS
+        ========================================= */
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(18px, 2.5vw, 32px);
+        }
+
+        .module-card {
+            --accent: #087de0;
+            --accent-dark: #0759c7;
+            --soft: #e3f3ff;
+
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 24px 30px 28px;
+            color: var(--dark);
+            background: linear-gradient(145deg, #ffffff, #eff7ff);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 26px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: fadeUp 0.65s ease both;
+        }
+
+        .plant-card {
+            --accent: #16a34a;
+            --accent-dark: #087c3b;
+            --soft: #dcfce7;
+
+            background: linear-gradient(145deg, #ffffff, #effbf3);
+            animation-delay: 0.12s;
+        }
+
+        .module-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(
+                90deg,
+                var(--accent),
+                var(--accent-dark)
+            );
+        }
+
+        @media (hover: hover) {
+            .module-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 45px rgba(0, 0, 0, 0.32);
+            }
+        }
+
+        .card-top {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .module-number {
+            color: var(--accent-dark);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: var(--soft);
+            color: var(--accent-dark);
+            display: grid;
+            place-items: center;
+        }
+
+        .image-stage {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: clamp(145px, 26vh, 250px);
+            margin: 3px 0 10px;
+        }
+
+        .image-stage::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 190px;
+            height: 190px;
+            max-width: 80%;
+            max-height: 90%;
+            border-radius: 50%;
+            background: var(--soft);
+            filter: blur(25px);
+        }
+
+        .cell-image {
+            width: min(100%, 290px);
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.12));
+            animation: floatImage 4s ease-in-out infinite;
+        }
+
+        .plant-card .cell-image {
+            animation-delay: -2s;
+        }
+
+        .module-card h3 {
+            font-size: clamp(24px, 2.4vw, 32px);
+            font-weight: 850;
+            color: var(--accent-dark);
+            line-height: 1.2;
+            margin-bottom: 9px;
+        }
+
+        .card-description {
+            font-size: 15px;
+            line-height: 1.65;
+            color: #52647b;
+            max-width: 400px;
+            margin-bottom: 15px;
+        }
+
+        .feature-tags {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-bottom: 20px;
+        }
+
+        .feature-tag {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            background: var(--soft);
+            color: var(--accent-dark);
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .feature-tag svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        .explore-btn {
+            width: 100%;
+            max-width: 380px;
+            min-height: 49px;
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 20px;
+            border-radius: 13px;
+            color: white;
+            background: linear-gradient(
+                120deg,
+                var(--accent),
+                var(--accent-dark)
+            );
+            font-size: 15px;
+            font-weight: 800;
+            box-shadow: 0 7px 18px rgba(0, 0, 0, 0.12);
+            transition: 0.25s ease;
+        }
+
+        .explore-btn:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 9px 22px rgba(0, 0, 0, 0.2);
+        }
+
+        .explore-btn .arrow-icon {
+            transition: transform 0.25s;
+        }
+
+        .explore-btn:hover .arrow-icon {
+            transform: translateX(4px);
+        }
+
+        /* =========================================
+           11. FOOTER
+        ========================================= */
+
+        .footer-container {
+            padding: 17px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(103, 232, 249, 0.12);
+            background: rgba(4, 12, 26, 0.55);
+        }
+
+        .footer-container p {
+            font-size: 12px;
+            color: #a8bbd0;
+            line-height: 1.6;
+        }
+
+        /* =========================================
+           12. ANIMATIONS
+        ========================================= */
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floatImage {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-7px);
+            }
+        }
+
+        /* =========================================
+           13. RESPONSIVE HYBRID NAVIGATION
+        ========================================= */
+
+        @media (max-width: 1550px) {
+
+            .navbar {
+                gap: 12px;
+                padding-left: 2%;
+                padding-right: 2%;
+            }
+
+            .nav-item {
+                padding: 10px 9px;
+                font-size: 13px;
+                gap: 5px;
+            }
+
+            .brand-name {
+                font-size: 20px;
+            }
+
+            .brand img {
+                width: 45px;
+                height: 45px;
+            }
+
+            .nav-actions {
+                gap: 8px;
+            }
+        }
+
+        @media (max-width: 1280px) {
+
+            .navbar {
+                min-height: 72px;
+                padding: 10px 4%;
+            }
+
+            .menu-toggle {
+                display: flex;
+                flex-shrink: 0;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: calc(100% + 8px);
+                left: 3%;
+                right: 3%;
+                padding: 14px;
+                background: #0b1c32;
+                border: 1px solid rgba(56, 189, 248, 0.25);
+                border-radius: 18px;
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+                flex-direction: column;
+                align-items: stretch;
+                max-height: 75dvh;
+                overflow-y: auto;
+            }
+
+            .nav-links.open {
+                display: flex;
+                animation: fadeUp 0.2s ease;
+            }
+
+            .nav-item {
+                justify-content: flex-start;
+                padding: 13px 15px;
+                font-size: 15px;
+                gap: 12px;
+            }
+
+            .nav-item svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .brand {
+                margin-right: auto;
+            }
+        }
+
+        /* =========================================
+           14. ADAPTIVE SHORT-SCREEN LAYOUT
+        ========================================= */
+
+        @media (min-width: 801px) and (max-height: 820px) {
+
+            .dashboard {
+                padding-top: 20px;
+                padding-bottom: 20px;
+                gap: 18px;
+            }
+
+            .hero {
+                padding: 20px;
+            }
+
+            .hero-badge {
+                margin-bottom: 10px;
+            }
+
+            .hero h1 {
+                font-size: clamp(27px, 2.7vw, 36px);
+                margin-bottom: 8px;
+            }
+
+            .module-card {
+                padding: 17px 25px 21px;
+            }
+
+            .image-stage {
+                height: clamp(125px, 23vh, 190px);
+                margin-bottom: 7px;
+            }
+
+            .card-description {
+                margin-bottom: 10px;
+                font-size: 14px;
+            }
+
+            .feature-tags {
+                margin-bottom: 14px;
+            }
+
+            .footer-container {
+                padding: 12px 20px;
+            }
+        }
+
+        /* =========================================
+           15. TABLET AND MOBILE
+        ========================================= */
+
+        @media (max-width: 800px) {
+
+            body {
+                background-attachment: scroll;
+            }
+
+            .dashboard {
+                width: 92%;
+                padding: 24px 0;
+                gap: 22px;
+            }
+
+            .hero {
+                padding: 27px 18px;
+            }
+
+            .card-container {
+                grid-template-columns: 1fr;
+                max-width: 580px;
+                width: 100%;
+                margin: auto;
+            }
+
+            .module-card {
+                padding: 22px 24px 25px;
+            }
+
+            .image-stage {
+                height: 230px;
+            }
+
+            .exit-class span {
+                display: none;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 10px 12px;
+                gap: 8px;
+                min-height: 66px;
+            }
+
+            .brand {
+                gap: 4px;
+            }
+
+            .brand img {
+                width: 37px;
+                height: 37px;
+            }
+
+            .brand-name {
+                font-size: 17px;
+            }
+
+            .menu-toggle {
+                width: 36px;
+                height: 38px;
+            }
+
+            .lang-btn {
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+
+            .nav-actions {
+                gap: 6px;
+            }
+
+            .profile-trigger {
+                padding: 4px;
+                border-radius: 50%;
+            }
+
+            .profile-mini,
+            .profile-trigger .chevron {
+                display: none;
+            }
+
+            .avatar {
+                width: 33px;
+                height: 33px;
+            }
+
+            .class-badge {
+                padding: 8px;
+            }
+
+            .class-badge span {
+                display: none;
+            }
+
+            .exit-class {
+                display: none;
+            }
+
+            .mobile-exit:not([hidden]) {
+                display: flex;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+
+            .hero-badge {
+                font-size: 9px;
+                letter-spacing: 0.5px;
+            }
+
+            .section-heading h2 {
+                font-size: 19px;
+            }
+
+            .section-heading p {
+                font-size: 12px;
+            }
+
+            .module-count {
+                font-size: 10px;
+                padding: 6px 9px;
+            }
+
+            .image-stage {
+                height: 210px;
+            }
+
+            .profile-dropdown {
+                right: 0;
+                width: 270px;
+            }
+
+            .avatar-large {
+                width: 60px;
+                height: 60px;
+            }
+        }
+
+        @media (max-width: 370px) {
+
+            .brand-name {
+                font-size: 14px;
+            }
+
+            .brand img {
+                width: 30px;
+                height: 30px;
+            }
+
+            .navbar {
+                gap: 5px;
+                padding: 10px 8px;
+            }
+
+            .nav-actions {
+                gap: 4px;
+            }
+
+            .lang-btn {
+                padding: 7px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+/* =========================================
+   VERSION 2.1
+   PREMIUM COMPACT DESKTOP DASHBOARD
+========================================= */
+
+@media (min-width: 801px) and (max-height: 850px) {
+
+    .navbar {
+        min-height: 64px;
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    .dashboard {
+        padding: 14px 0;
+        gap: 12px;
+    }
+
+    .hero {
+        padding: 15px 20px;
+    }
+
+    .hero-badge {
+        margin-bottom: 7px;
+        padding: 5px 12px;
+    }
+
+    .hero h1 {
+        font-size: clamp(25px, 2.6vw, 34px);
+        margin-bottom: 6px;
+    }
+
+    .hero-description {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .section-heading h2 {
+        font-size: 20px;
+    }
+
+    .section-heading p {
+        margin-top: 3px;
+    }
+
+    .module-card {
+        padding: 14px 24px 16px;
+    }
+
+    .card-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .image-stage {
+        height: clamp(105px, 19vh, 160px);
+        margin: 0 0 5px;
+    }
+
+    .module-card h3 {
+        font-size: clamp(22px, 2.1vw, 28px);
+        margin-bottom: 5px;
+    }
+
+    .card-description {
+        margin-bottom: 8px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .feature-tags {
+        margin-bottom: 10px;
+    }
+
+    .explore-btn {
+        min-height: 42px;
+        padding: 9px 16px;
+    }
+
+    .footer-container {
+        padding: 9px 20px;
+    }
+}
+
+/* =========================================
+   HOME VERSION 2.2
+   BALANCED & COMPACT DASHBOARD EDITION
+========================================= */
+
+/* Balanced desktop dashboard */
+
+@media (min-width: 801px) {
+
+    .dashboard {
+        width: min(1100px, 92%);
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .card-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px;
+    }
+
+    .module-card {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .cell-image {
+        width: min(100%, 320px);
+    }
+
+    .image-stage {
+        height: clamp(160px, 25vh, 240px);
+    }
+
+    .explore-btn {
+        width: 100%;
+        max-width: 340px;
+    }
+
+    .card-description {
+        max-width: 360px;
+    }
+
+    .hero h1 {
+        font-size: clamp(27px, 2.8vw, 38px);
+    }
+}
+
+
+/* Compact laptop and short-screen layout */
+
+@media (min-width: 801px) and (max-height: 850px) {
+
+    .dashboard {
+        padding: 12px 0;
+        gap: 12px;
+    }
+
+    .hero {
+        padding: 14px 20px;
+    }
+
+    .hero h1 {
+        font-size: clamp(25px, 2.5vw, 34px);
+    }
+
+    .module-card {
+        padding: 13px 22px 16px;
+    }
+
+    .image-stage {
+        height: clamp(120px, 22vh, 180px);
+        margin: 0 0 4px;
+    }
+
+    .module-card h3 {
+        font-size: clamp(22px, 2.1vw, 28px);
+        margin-bottom: 5px;
+    }
+
+    .card-description {
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .feature-tags {
+        margin-bottom: 10px;
+    }
+
+    .explore-btn {
+        min-height: 42px;
+        padding: 9px 16px;
+    }
+}
+
+
+/* Tablet layout */
+
+@media (min-width: 801px) and (max-width: 1050px) {
+
+    .dashboard {
+        width: 92%;
+    }
+
+    .card-container {
+        gap: 18px;
+    }
+
+    .module-card {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+}
+
+
+
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================================
+         SVG ICON LIBRARY
+    ========================================== -->
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+         style="position:absolute;width:0;height:0;overflow:hidden"
+         aria-hidden="true">
+
+        <symbol id="icon-home" viewBox="0 0 24 24">
+            <path d="m3 10 9-7 9 7v10H3z"/>
+            <path d="M9 20v-7h6v7"/>
+        </symbol>
+
+        <symbol id="icon-box" viewBox="0 0 24 24">
+            <path d="m12 3 9 5v8l-9 5-9-5V8z"/>
+            <path d="m3 8 9 5 9-5M12 13v8"/>
+        </symbol>
+
+        <symbol id="icon-game" viewBox="0 0 24 24">
+            <rect x="3" y="6" width="18" height="12" rx="5"/>
+            <path d="M7 12h6M10 9v6M16 11h.01M18 14h.01"/>
+        </symbol>
+
+        <symbol id="icon-trophy" viewBox="0 0 24 24">
+            <path d="M8 3h8v7a4 4 0 0 1-8 0z"/>
+            <path d="M8 5H4v3a4 4 0 0 0 4 4M16 5h4v3a4 4 0 0 1-4 4M12 14v5M7 21h10"/>
+        </symbol>
+
+        <symbol id="icon-info" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11v6M12 7h.01"/>
+        </symbol>
+
+        <symbol id="icon-help" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3M12 17h.01"/>
+        </symbol>
+
+        <symbol id="icon-user" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>
+        </symbol>
+
+        <symbol id="icon-users" viewBox="0 0 24 24">
+            <circle cx="9" cy="8" r="3"/>
+            <path d="M2 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3"/>
+            <path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5v2"/>
+        </symbol>
+
+        <symbol id="icon-menu" viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+        </symbol>
+
+        <symbol id="icon-close" viewBox="0 0 24 24">
+            <path d="m6 6 12 12M18 6 6 18"/>
+        </symbol>
+
+        <symbol id="icon-chevron" viewBox="0 0 24 24">
+            <path d="m6 9 6 6 6-6"/>
+        </symbol>
+
+        <symbol id="icon-arrow" viewBox="0 0 24 24">
+            <path d="M4 12h16m-6-6 6 6-6 6"/>
+        </symbol>
+
+        <symbol id="icon-back" viewBox="0 0 24 24">
+            <path d="M20 12H4m6-6-6 6 6 6"/>
+        </symbol>
+
+        <symbol id="icon-logout" viewBox="0 0 24 24">
+            <path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/>
+        </symbol>
+
+        <symbol id="icon-leaf" viewBox="0 0 24 24">
+            <path d="M20 3c-1 11-4 17-11 17A7 7 0 0 1 8 6z"/>
+            <path d="M3 22 15 10"/>
+        </symbol>
+
+        <symbol id="icon-cell" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="12" rx="10" ry="8"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M6 9h.01M17 15h.01"/>
+        </symbol>
+
+        <symbol id="icon-ar" viewBox="0 0 24 24">
+            <path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/>
+            <rect x="8" y="8" width="8" height="8" rx="2"/>
+        </symbol>
+
+        <symbol id="icon-sparkle" viewBox="0 0 24 24">
+            <path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+        </symbol>
+
+    </svg>
+
+    <!-- =========================================
+         HEADER / NAVBAR
+    ========================================== -->
+
+    <header class="header-container">
+
+        <div class="navbar">
+
+            <button class="menu-toggle"
+                    id="menuToggle"
+                    type="button"
+                    aria-label="Buka menu"
+                    aria-expanded="false"
+                    aria-controls="navLinks">
+
+                <svg fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round">
+                    <use id="menuIcon" href="#icon-menu"/>
+                </svg>
+
+            </button>
+
+            <a href="home.html" class="brand">
+
+                <img src="assets/biocell-logo.png"
+                     alt="BioCell-AR">
+
+                <span class="brand-name">
+                    BioCell-<span>AR</span>
+                </span>
+
+            </a>
+
+            <nav class="nav-links" id="navLinks"
+                 aria-label="Navigasi utama">
+
+                <a href="home.html"
+                   class="nav-item active"
+                   aria-current="page">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linejoin="round">
+                        <use href="#icon-home"/>
+                    </svg>
+
+                    <span data-i18n="navHome">Utama</span>
+
+                </a>
+
+                <a href="explorer.html" class="nav-item">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linejoin="round">
+                        <use href="#icon-box"/>
+                    </svg>
+
+                    <span data-i18n="navExplorer">Penjelajah 3D</span>
+
+                </a>
+
+                <a href="quiz.html" class="nav-item">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round">
+                        <use href="#icon-game"/>
+                    </svg>
+
+                    <span data-i18n="navQuiz">Kuiz</span>
+
+                </a>
+
+                <a href="leaderboard.html" class="nav-item">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round">
+                        <use href="#icon-trophy"/>
+                    </svg>
+
+                    <span data-i18n="navLeaderboard">
+                        Papan Kedudukan
+                    </span>
+
+                </a>
+
+                <a href="about.html" class="nav-item">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round">
+                        <use href="#icon-info"/>
+                    </svg>
+
+                    <span data-i18n="navAbout">Tentang Kami</span>
+
+                </a>
+
+                <a href="help.html" class="nav-item">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round">
+                        <use href="#icon-help"/>
+                    </svg>
+
+                    <span data-i18n="navHelp">Bantuan</span>
+
+                </a>
+
+                <a href="index.html"
+                   class="nav-item mobile-exit"
+                   id="mobileExit"
+                   hidden>
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round">
+                        <use href="#icon-back"/>
+                    </svg>
+
+                    <span data-i18n="backHome">
+                        Keluar Mod Kelas
+                    </span>
+
+                </a>
+
+            </nav>
+
+            <div class="nav-actions">
+
+                <!-- LANGUAGE SWITCHER -->
+
+                <div class="lang-switcher">
+
+                    <button class="lang-btn active"
+                            id="btn-ms"
+                            type="button"
+                            onclick="setLanguage('ms')">
+                        BM
+                    </button>
+
+                    <button class="lang-btn"
+                            id="btn-en"
+                            type="button"
+                            onclick="setLanguage('en')">
+                        EN
+                    </button>
+
+                </div>
+
+                <!-- CLASSROOM MODE -->
+
+                <div class="class-mode"
+                     id="classSection"
+                     hidden>
+
+                    <div class="class-badge"
+                         id="classBadge">
+
+                        <svg fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round">
+                            <use href="#icon-users"/>
+                        </svg>
+
+                        <span data-i18n="classMode">
+                            Mod Kelas
+                        </span>
+
+                    </div>
+
+                    <a href="index.html"
+                       class="exit-class"
+                       id="exitClass">
+
+                        <svg fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round">
+                            <use href="#icon-back"/>
+                        </svg>
+
+                        <span data-i18n="backHome">
+                            Keluar Mod Kelas
+                        </span>
+
+                    </a>
+
+                </div>
+
+                <!-- INDIVIDUAL MODE PROFILE -->
+
+                <div class="profile-container"
+                     id="userSection"
+                     hidden>
+
+                    <button class="profile-trigger"
+                            id="profileTrigger"
+                            type="button"
+                            aria-expanded="false"
+                            aria-controls="profileDropdown">
+
+                        <div class="avatar">
+
+                            <svg fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round">
+                                <use href="#icon-user"/>
+                            </svg>
+
+                        </div>
+
+                        <div class="profile-mini">
+
+                            <span class="profile-name"
+                                  id="displayUsername">
+                                Pelajar
+                            </span>
+
+                            <span class="profile-role"
+                                  data-i18n="student">
+                                Pelajar
+                            </span>
+
+                        </div>
+
+                        <svg class="chevron"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2">
+                            <use href="#icon-chevron"/>
+                        </svg>
+
+                    </button>
+
+                    <!-- PROFILE DROPDOWN -->
+
+                    <div class="profile-dropdown"
+                         id="profileDropdown"
+                         hidden>
+
+                        <div class="profile-dropdown-header">
+
+                            <div class="avatar avatar-large">
+
+                                <svg fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="2"
+                                     stroke-linecap="round">
+                                    <use href="#icon-user"/>
+                                </svg>
+
+                            </div>
+
+                            <p class="dropdown-name"
+                               id="dropdownFullname">
+                                Pelajar
+                            </p>
+
+                            <span class="dropdown-badge"
+                                  id="dropdownClassBadge">
+                                -
+                            </span>
+
+                        </div>
+
+                        <div class="profile-details">
+
+                            <div class="detail-row">
+
+                                <span data-i18n="studentId">
+                                    ID Pelajar
+                                </span>
+
+                                <strong id="dropdownStudentId">
+                                    -
+                                </strong>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span data-i18n="classLabel">
+                                    Kelas
+                                </span>
+
+                                <strong id="dropdownClassText">
+                                    -
+                                </strong>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span data-i18n="status">
+                                    Status
+                                </span>
+
+                                <strong class="status-active"
+                                        data-i18n="active">
+                                    Aktif
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <button class="logout-btn"
+                                type="button"
+                                id="logoutButton">
+
+                            <svg fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round">
+                                <use href="#icon-logout"/>
+                            </svg>
+
+                            <span data-i18n="logout">
+                                Log Keluar
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- =========================================
+         MAIN LEARNING DASHBOARD
+    ========================================== -->
+
+    <main class="dashboard">
+
+        <!-- HERO SECTION -->
+
+        <section class="hero">
+
+            <div class="hero-badge">
+
+                <svg fill="none" stroke="currentColor"
+                     stroke-width="1.6">
+                    <use href="#icon-sparkle"/>
+                </svg>
+
+                <span data-i18n="heroBadge">
+                    SAINS TINGKATAN 1 KSSM • BAB 2
+                </span>
+
+            </div>
+
+            <h1 id="hero-title">
+                Selamat Datang ke Platform
+                <span class="gradient-text">BioCell-AR</span>
+            </h1>
+
+            <p class="hero-description"
+               data-i18n="heroDesc">
+
+                Pembelajaran Sains Tingkatan 1 |
+                Teroka, belajar dan fahami dunia sel
+                yang menakjubkan
+
+            </p>
+
+        </section>
+
+        <!-- MODULE SECTION HEADING -->
+
+        <section class="section-heading">
+
+            <div>
+
+                <h2 data-i18n="moduleHeading">
+                    Modul Pembelajaran
+                </h2>
+
+                <p data-i18n="moduleSubtitle">
+                    Pilih modul pembelajaran anda untuk bermula.
+                </p>
+
+            </div>
+
+            <span class="module-count"
+                  data-i18n="moduleCount">
+                2 Modul
+            </span>
+
+        </section>
+
+        <!-- LEARNING CARDS -->
+
+        <section class="card-container">
+
+            <!-- ANIMAL CELL MODULE -->
+
+            <article class="module-card animal-card">
+
+                <div class="card-top">
+
+                    <span class="module-number"
+                          data-i18n="module01">
+                        MODUL 01
+                    </span>
+
+                    <div class="card-icon">
+
+                        <svg fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round">
+                            <use href="#icon-cell"/>
+                        </svg>
+
+                    </div>
+
+                </div>
+
+                <div class="image-stage">
+
+                    <img class="cell-image"
+                         id="animalImage"
+                         src="assets/sel-haiwan.png"
+                         alt="Model sel haiwan">
+
+                </div>
+
+                <h3 data-i18n="animalTitle">
+                    Modul Sel Haiwan
+                </h3>
+
+                <p class="card-description"
+                   data-i18n="animalDesc">
+
+                    Teroka struktur dan fungsi organel sel haiwan.
+
+                </p>
+
+                <div class="feature-tags">
+
+                    <span class="feature-tag">
+
+                        <svg fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8">
+                            <use href="#icon-box"/>
+                        </svg>
+
+                        <span data-i18n="feature3D">
+                            3D Interaktif
+                        </span>
+
+                    </span>
+
+                    <span class="feature-tag">
+
+                        <svg fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8">
+                            <use href="#icon-ar"/>
+                        </svg>
+
+                        <span data-i18n="featureAR">
+                            Realiti Terimbuh
+                        </span>
+
+                    </span>
+
+                </div>
+
+                <a href="explorer.html"
+                   class="explore-btn">
+
+                    <span data-i18n="explore">
+                        Mula Teroka
+                    </span>
+
+                    <svg class="arrow-icon"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round">
+                        <use href="#icon-arrow"/>
+                    </svg>
+
+                </a>
+
+            </article>
+
+            <!-- PLANT CELL MODULE -->
+
+            <article class="module-card plant-card">
+
+                <div class="card-top">
+
+                    <span class="module-number"
+                          data-i18n="module02">
+                        MODUL 02
+                    </span>
+
+                    <div class="card-icon">
+
+                        <svg fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round">
+                            <use href="#icon-leaf"/>
+                        </svg>
+
+                    </div>
+
+                </div>
+
+                <div class="image-stage">
+
+                    <img class="cell-image"
+                         id="plantImage"
+                         src="assets/sel-tumbuhan.png"
+                         alt="Model sel tumbuhan">
+
+                </div>
+
+                <h3 data-i18n="plantTitle">
+                    Modul Sel Tumbuhan
+                </h3>
+
+                <p class="card-description"
+                   data-i18n="plantDesc">
+
+                    Teroka struktur dan fungsi organel sel tumbuhan.
+
+                </p>
+
+                <div class="feature-tags">
+
+                    <span class="feature-tag">
+
+                        <svg fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8">
+                            <use href="#icon-box"/>
+                        </svg>
+
+                        <span data-i18n="feature3D">
+                            3D Interaktif
+                        </span>
+
+                    </span>
+
+                    <span class="feature-tag">
+
+                        <svg fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8">
+                            <use href="#icon-ar"/>
+                        </svg>
+
+                        <span data-i18n="featureAR">
+                            Realiti Terimbuh
+                        </span>
+
+                    </span>
+
+                </div>
+
+                <a href="explorer.html?mode=plant"
+                   class="explore-btn">
+
+                    <span data-i18n="explore">
+                        Mula Teroka
+                    </span>
+
+                    <svg class="arrow-icon"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round">
+                        <use href="#icon-arrow"/>
+                    </svg>
+
+                </a>
+
+            </article>
+
+        </section>
+
+    </main>
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="footer-container">
+
+        <p data-i18n="footer">
+
+            © 2026 BioCell-AR |
+            Pembelajaran Interaktif Realiti Terimbuh (AR)
+            Sains Tingkatan 1 KSSM
+
+        </p>
+
+    </footer>
+
+    <!-- =========================================
+         SUPABASE LIBRARY
+    ========================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+
+        /* =========================================
+           1. SUPABASE CONFIGURATION
+        ========================================= */
+
+       const SUPABASE_URL =
+   'https://jzsbpfbeggaozvvguzwx.supabase.co';
+
+        const SUPABASE_ANON_KEY =
+           'sb_publishable_1I8UsIoz_NbyDszEY2r2QA_C8_luUgs';
+
+        const supabaseClient = window.supabase
+            ? window.supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_ANON_KEY
+            )
+            : null;
+
+        const LANGUAGE_KEY = 'biocellLanguage';
+
+        const MODE_KEY = 'biocellLearningMode';
+
+        let currentLanguage = 'ms';
+
+
+        /* =========================================
+           2. BILINGUAL TRANSLATIONS
+        ========================================= */
+
+        const translations = {
+
+            ms: {
+
+                pageTitle: 'BioCell-AR | Dashboard Pembelajaran',
+
+                navHome: 'Utama',
+                navExplorer: 'Penjelajah 3D',
+                navQuiz: 'Kuiz',
+                navLeaderboard: 'Papan Kedudukan',
+                navAbout: 'Tentang Kami',
+                navHelp: 'Bantuan',
+
+                classMode: 'Mod Kelas',
+                backHome: 'Keluar Mod Kelas',
+
+                student: 'Pelajar',
+                studentId: 'ID Pelajar',
+                classLabel: 'Kelas',
+                status: 'Status',
+                active: '● Aktif',
+                logout: 'Log Keluar',
+
+                heroBadge: 'SAINS TINGKATAN 1 KSSM • BAB 2',
+
+                heroTitle:
+                    'Selamat Datang ke Platform ' +
+                    '<span class="gradient-text">BioCell-AR</span>',
+
+                heroDesc:
+                    'Pembelajaran Sains Tingkatan 1 | ' +
+                    'Teroka, belajar dan fahami dunia sel yang menakjubkan',
+
+                moduleHeading: 'Modul Pembelajaran',
+
+                moduleSubtitle:
+                    'Pilih modul pembelajaran anda untuk bermula.',
+
+                moduleCount: '2 Modul',
+
+                module01: 'MODUL 01',
+                module02: 'MODUL 02',
+
+                animalTitle: 'Modul Sel Haiwan',
+
+                animalDesc:
+                    'Teroka struktur dan fungsi organel sel haiwan.',
+
+                plantTitle: 'Modul Sel Tumbuhan',
+
+                plantDesc:
+                    'Teroka struktur dan fungsi organel sel tumbuhan.',
+
+                feature3D: '3D Interaktif',
+                featureAR: 'Realiti Terimbuh',
+
+                explore: 'Mula Teroka',
+
+                animalAlt: 'Model sel haiwan',
+                plantAlt: 'Model sel tumbuhan',
+
+                openMenu: 'Buka menu',
+                closeMenu: 'Tutup menu',
+                profile: 'Profil pelajar',
+
+                sessionError:
+                    'Sesi tidak dapat disahkan. Sila log masuk semula.',
+
+                logoutError:
+                    'Log keluar tidak berjaya. Sila cuba lagi.',
+
+                footer:
+                    '© 2026 BioCell-AR | ' +
+                    'Pembelajaran Interaktif Realiti Terimbuh (AR) ' +
+                    'Sains Tingkatan 1 KSSM'
+            },
+
+            en: {
+
+                pageTitle: 'BioCell-AR | Learning Dashboard',
+
+                navHome: 'Home',
+                navExplorer: '3D Explorer',
+                navQuiz: 'Quiz Game',
+                navLeaderboard: 'Leaderboard',
+                navAbout: 'About',
+                navHelp: 'Help',
+
+                classMode: 'Classroom Mode',
+                backHome: 'Exit Classroom Mode',
+
+                student: 'Student',
+                studentId: 'Student ID',
+                classLabel: 'Class',
+                status: 'Status',
+                active: '● Active',
+                logout: 'Log Out',
+
+                heroBadge: 'FORM 1 SCIENCE KSSM • CHAPTER 2',
+
+                heroTitle:
+                    'Welcome to the ' +
+                    '<span class="gradient-text">BioCell-AR</span>' +
+                    ' Platform',
+
+                heroDesc:
+                    'Form 1 Science Learning | Explore, learn ' +
+                    'and understand the amazing world of cells',
+
+                moduleHeading: 'Learning Modules',
+
+                moduleSubtitle:
+                    'Choose your learning module to get started.',
+
+                moduleCount: '2 Modules',
+
+                module01: 'MODULE 01',
+                module02: 'MODULE 02',
+
+                animalTitle: 'Animal Cell Module',
+
+                animalDesc:
+                    'Explore the structure and functions of animal cell organelles.',
+
+                plantTitle: 'Plant Cell Module',
+
+                plantDesc:
+                    'Explore the structure and functions of plant cell organelles.',
+
+                feature3D: 'Interactive 3D',
+                featureAR: 'Augmented Reality',
+
+                explore: 'Explore Now',
+
+                animalAlt: 'Animal cell model',
+                plantAlt: 'Plant cell model',
+
+                openMenu: 'Open menu',
+                closeMenu: 'Close menu',
+                profile: 'Student profile',
+
+                sessionError:
+                    'Your session could not be verified. Please log in again.',
+
+                logoutError:
+                    'Unable to log out. Please try again.',
+
+                footer:
+                    '© 2026 BioCell-AR | ' +
+                    'Interactive Web-Based Augmented Reality ' +
+                    'for Form 1 Science KSSM'
+            }
+        };
+
+
+        /* =========================================
+           3. LANGUAGE FUNCTION
+        ========================================= */
+
+        function setLanguage(lang) {
+
+            if (lang === 'bm') {
+                lang = 'ms';
+            }
+
+            if (!translations[lang]) {
+                lang = 'ms';
+            }
+
+            currentLanguage = lang;
+
+            const t = translations[lang];
+
+            document.documentElement.lang = lang;
+
+            document.title = t.pageTitle;
+
+            localStorage.setItem(LANGUAGE_KEY, lang);
+
+            document.querySelectorAll('[data-i18n]')
+                .forEach(element => {
+
+                    const key = element.dataset.i18n;
+
+                    if (t[key] !== undefined) {
+                        element.textContent = t[key];
+                    }
+                });
+
+            document.getElementById('hero-title')
+                .innerHTML = t.heroTitle;
+
+            document.getElementById('animalImage')
+                .alt = t.animalAlt;
+
+            document.getElementById('plantImage')
+                .alt = t.plantAlt;
+
+            document.getElementById('btn-ms')
+                .classList.toggle('active', lang === 'ms');
+
+            document.getElementById('btn-en')
+                .classList.toggle('active', lang === 'en');
+
+            document.getElementById('btn-ms')
+                .setAttribute('aria-pressed', lang === 'ms');
+
+            document.getElementById('btn-en')
+                .setAttribute('aria-pressed', lang === 'en');
+
+            document.getElementById('profileTrigger')
+                .setAttribute('aria-label', t.profile);
+
+            document.getElementById('classBadge')
+                .setAttribute('aria-label', t.classMode);
+
+            document.getElementById('exitClass')
+                .setAttribute('aria-label', t.backHome);
+
+            updateMenuLabel();
+        }
+
+
+        /* =========================================
+           4. RESPONSIVE HAMBURGER MENU
+        ========================================= */
+
+        const menuToggle =
+            document.getElementById('menuToggle');
+
+        const navLinks =
+            document.getElementById('navLinks');
+
+        const menuIcon =
+            document.getElementById('menuIcon');
+
+
+        function updateMenuLabel() {
+
+            const isOpen =
+                navLinks.classList.contains('open');
+
+            menuToggle.setAttribute(
+                'aria-label',
+                isOpen
+                    ? translations[currentLanguage].closeMenu
+                    : translations[currentLanguage].openMenu
+            );
+        }
+
+
+        function setMenuOpen(isOpen) {
+
+            navLinks.classList.toggle('open', isOpen);
+
+            menuToggle.setAttribute(
+                'aria-expanded',
+                isOpen
+            );
+
+            menuIcon.setAttribute(
+                'href',
+                isOpen ? '#icon-close' : '#icon-menu'
+            );
+
+            updateMenuLabel();
+        }
+
+
+        menuToggle.addEventListener('click', () => {
+
+            closeProfile();
+
+            setMenuOpen(
+                !navLinks.classList.contains('open')
+            );
+        });
+
+
+        navLinks.querySelectorAll('a')
+            .forEach(link => {
+
+                link.addEventListener('click', () => {
+                    setMenuOpen(false);
+                });
+            });
+
+
+        window.addEventListener('resize', () => {
+
+            if (window.innerWidth > 1280) {
+                setMenuOpen(false);
+            }
+        });
+
+
+        /* =========================================
+           5. PROFILE DROPDOWN
+        ========================================= */
+
+        const profileTrigger =
+            document.getElementById('profileTrigger');
+
+        const profileDropdown =
+            document.getElementById('profileDropdown');
+
+        const userSection =
+            document.getElementById('userSection');
+
+
+        function closeProfile() {
+
+            profileDropdown.hidden = true;
+
+            profileTrigger.setAttribute(
+                'aria-expanded',
+                'false'
+            );
+        }
+
+
+        profileTrigger.addEventListener('click', () => {
+
+            setMenuOpen(false);
+
+            profileDropdown.hidden =
+                !profileDropdown.hidden;
+
+            profileTrigger.setAttribute(
+                'aria-expanded',
+                !profileDropdown.hidden
+            );
+        });
+
+
+        document.addEventListener('click', event => {
+
+            if (!userSection.contains(event.target)) {
+                closeProfile();
+            }
+
+            if (
+                !navLinks.contains(event.target) &&
+                !menuToggle.contains(event.target)
+            ) {
+                setMenuOpen(false);
+            }
+        });
+
+
+        document.addEventListener('keydown', event => {
+
+            if (event.key === 'Escape') {
+
+                if (!profileDropdown.hidden) {
+
+                    closeProfile();
+                    profileTrigger.focus();
+
+                } else if (
+                    navLinks.classList.contains('open')
+                ) {
+
+                    setMenuOpen(false);
+                    menuToggle.focus();
+                }
+            }
+        });
+
+
+        /* =========================================
+           6. CLASSROOM MODE
+        ========================================= */
+
+        function showClassroomMode() {
+
+            sessionStorage.setItem(MODE_KEY, 'class');
+
+            userSection.hidden = true;
+
+            closeProfile();
+
+            document.getElementById('classSection')
+                .hidden = false;
+
+            document.getElementById('mobileExit')
+                .hidden = false;
+        }
+
+
+        /* =========================================
+           7. INDIVIDUAL MODE
+        ========================================= */
+
+        function showIndividualMode(session) {
+
+            sessionStorage.setItem(
+                MODE_KEY,
+                'individual'
+            );
+
+            const metadata =
+                session.user.user_metadata || {};
+
+            const displayName =
+                localStorage.getItem('biocell_username') ||
+                metadata.username ||
+                metadata.full_name ||
+                translations[currentLanguage].student;
+
+            const displayClass =
+                localStorage.getItem('biocell_class') ||
+                metadata.class ||
+                '-';
+
+            document.getElementById('displayUsername')
+                .textContent = displayName;
+
+            document.getElementById('dropdownFullname')
+                .textContent = displayName;
+
+            document.getElementById('dropdownStudentId')
+                .textContent = displayName.toUpperCase();
+
+            document.getElementById('dropdownClassBadge')
+                .textContent = displayClass;
+
+            document.getElementById('dropdownClassText')
+                .textContent = displayClass;
+
+            document.getElementById('classSection')
+                .hidden = true;
+
+            document.getElementById('mobileExit')
+                .hidden = true;
+
+            userSection.hidden = false;
+        }
+
+
+        /* =========================================
+           8. CHECK LEARNING MODE & SESSION
+        ========================================= */
+
+        async function checkUserSession() {
+
+            const params =
+                new URLSearchParams(window.location.search);
+
+            const requestedMode = params.get('mode');
+
+            const savedMode =
+                sessionStorage.getItem(MODE_KEY);
+
+            /*
+                Explicit classroom mode always takes priority.
+                Even if an old Supabase session exists,
+                the student profile will remain hidden.
+            */
+
+            if (requestedMode === 'class') {
+
+                showClassroomMode();
+
+                history.replaceState(
+                    null,
+                    '',
+                    window.location.pathname
+                );
+
+                return;
+            }
+
+            if (requestedMode === 'individual') {
+
+                sessionStorage.setItem(
+                    MODE_KEY,
+                    'individual'
+                );
+
+            } else if (savedMode === 'class') {
+
+                showClassroomMode();
+                return;
+            }
+
+            const requiresLogin =
+                requestedMode === 'individual' ||
+                savedMode === 'individual';
+
+            try {
+
+                if (!supabaseClient) {
+                    throw new Error('Supabase unavailable');
+                }
+
+                const { data, error } =
+                    await supabaseClient.auth.getSession();
+
+                if (error) {
+                    throw error;
+                }
+
+                const session = data.session;
+
+                if (session) {
+
+                    showIndividualMode(session);
+
+                    if (requestedMode === 'individual') {
+
+                        history.replaceState(
+                            null,
+                            '',
+                            window.location.pathname
+                        );
+                    }
+
+                } else if (requiresLogin) {
+
+                    window.location.replace('login.html');
+
+                } else {
+
+                    showClassroomMode();
+                }
+
+            } catch (error) {
+
+                console.error(
+                    'Session verification error:',
+                    error
+                );
+
+                if (requiresLogin) {
+
+                    alert(
+                        translations[currentLanguage]
+                            .sessionError
+                    );
+
+                    window.location.replace('login.html');
+
+                } else {
+
+                    showClassroomMode();
+                }
+            }
+        }
+
+
+        /* =========================================
+           9. EXIT CLASSROOM MODE
+        ========================================= */
+
+        function exitClassroomMode() {
+
+            sessionStorage.removeItem(MODE_KEY);
+        }
+
+
+        document.getElementById('exitClass')
+            .addEventListener(
+                'click',
+                exitClassroomMode
+            );
+
+        document.getElementById('mobileExit')
+            .addEventListener(
+                'click',
+                exitClassroomMode
+            );
+
+
+        /* =========================================
+           10. LOGOUT FUNCTION
+        ========================================= */
+
+        async function handleLogout() {
+
+            const logoutButton =
+                document.getElementById('logoutButton');
+
+            logoutButton.disabled = true;
+
+            try {
+
+                if (!supabaseClient) {
+                    throw new Error('Supabase unavailable');
+                }
+
+                const { error } =
+                    await supabaseClient.auth.signOut();
+
+                if (error) {
+                    throw error;
+                }
+
+
+                localStorage.removeItem('biocell_username');
+
+                localStorage.removeItem('biocell_class');
+
+                sessionStorage.removeItem(MODE_KEY);
+
+                window.location.replace('index.html');
+
+            } catch (error) {
+
+                console.error('Logout error:', error);
+
+                alert(
+                    translations[currentLanguage].logoutError
+                );
+
+                logoutButton.disabled = false;
+            }
+        }
+
+
+        document.getElementById('logoutButton')
+            .addEventListener('click', handleLogout);
+
+
+        /* =========================================
+           11. INITIALISE DASHBOARD
+        ========================================= */
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            async () => {
+
+                const savedLanguage =
+                    localStorage.getItem(LANGUAGE_KEY) || 'ms';
+
+                setLanguage(savedLanguage);
+
+                await checkUserSession();
+            }
+        );
+
+    </script>
+
+    <!-- ORIGINAL LANDSCAPE PROMPT -->
+
+    <script src="landscape-prompt.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BioCell-AR | AR</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091d31;color:#eaf7ff;font:16px system-ui,sans-serif}main{max-width:660px;margin:auto;padding:20px}h1{font-size:25px;margin:18px 0 8px;color:#93dcff}p{line-height:1.5}model-viewer{width:100%;height:clamp(220px,52vh,440px);background:#eaf7ff;border-radius:16px;position:relative}button,a{font:inherit;font-weight:700;border-radius:12px;padding:12px 18px}a{display:inline-block;color:#dff5ff;background:#20405c;text-decoration:none}button{border:0;background:#15803d;color:white;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap}#status{padding:12px;background:#142f47;border-radius:12px}small{color:#b9d6eb}
+</style></head><body><main>
+<a id="back" href="explorer.html">← Kembali ke Penjelajah 3D</a>
+<h1 id="title">Sel Haiwan dalam AR</h1>
+<p id="guide">Model ringan khas iPhone. Tunggu model dimuatkan, kemudian tekan Lihat dalam AR.</p>
+<model-viewer id="iosModel" src="assets/animal_cell_ios.glb" ar ar-modes="quick-look" camera-controls touch-action="pan-y" tone-mapping="neutral" shadow-intensity="1" alt="Sel haiwan 3D">
+<button slot="ar-button" id="launch" type="button">Lihat dalam AR</button>
+</model-viewer>
+<p id="status" role="status" aria-live="polite">Memuatkan model...</p>
+<small id="note">Hotspot interaktif tersedia di Penjelajah 3D. AR Quick Look memaparkan model sahaja.</small>
+</main><script>
+const en = new URLSearchParams(location.search).get('lang') === 'en';
+const t = en ? {back:'← Back to 3D Explorer',title:'Animal Cell in AR',guide:'Lightweight model for iPhone. Wait for the model to load, then tap View in AR.',launch:'View in AR',loading:'Loading the model...',ready:'Model ready. Tap View in AR.',unsupported:'AR is unavailable on this device. Return to the 3D Explorer.',failed:'Unable to load or open AR. Return to the Explorer and try again.',opening:'Preparing AR. Please wait.',note:'Interactive hotspots are available in the 3D Explorer. Quick Look AR displays the model only.'} : {back:'← Kembali ke Penjelajah 3D',title:'Sel Haiwan dalam AR',guide:'Model ringan khas iPhone. Tunggu model dimuatkan, kemudian tekan Lihat dalam AR.',launch:'Lihat dalam AR',loading:'Memuatkan model...',ready:'Model sedia. Tekan Lihat dalam AR.',unsupported:'AR tidak tersedia pada peranti ini. Kembali ke Penjelajah 3D.',failed:'Model atau AR tidak dapat dibuka. Kembali ke penjelajah dan cuba semula.',opening:'Sedang menyediakan AR. Sila tunggu.',note:'Hotspot interaktif tersedia di Penjelajah 3D. AR Quick Look memaparkan model sahaja.'};
+document.documentElement.lang=en?'en':'ms';
+for(const id of ['back','title','guide','launch','note'])document.getElementById(id).textContent=t[id];
+const model=document.getElementById('iosModel'), status=document.getElementById('status');
+status.textContent=t.loading;
+const refresh=()=>{status.textContent=model.canActivateAR?t.ready:t.unsupported;};
+model.addEventListener('load',refresh);
+model.addEventListener('error',()=>{status.textContent=t.failed;});
+model.addEventListener('ar-status',e=>{if(e.detail.status==='failed')status.textContent=t.failed;});
+document.getElementById('launch').addEventListener('click',()=>{status.textContent=t.opening;});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&model.loaded)refresh();});
+customElements.whenDefined('model-viewer').then(()=>{if(model.loaded)refresh();});
+</script></body></html>

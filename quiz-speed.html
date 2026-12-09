@@ -1,721 +1,2657 @@
+
 <!DOCTYPE html>
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BioCell-AR - Kuiz Pantas (Speed Quiz)</title>
-    <!-- Library Confetti untuk kesan kemenangan -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <title>BioCell-AR | Kuiz Pantas</title>
+
     <style>
+        /* =========================================
+           1. GLOBAL SETTINGS
+        ========================================= */
+
         :root {
-            --neon-blue: #00f2fe;
-            --neon-purple: #9333ea;
+            --navy: #071426;
+            --dark: #10213e;
+            --cyan: #00d9f5;
+            --blue: #087de0;
+            --green: #16a34a;
+            --purple: #7444ee;
+            --white: #ffffff;
+            --muted: #a8bbd0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f4f9;
-            margin: 0;
-            padding: 0;
-            color: #333;
-        }
-
-        /* BAR NAVIGASI KHAS DALAM GAME */
-        .game-header-bar {
-            max-width: 1260px;
-            margin: 20px auto 10px auto;
-            padding: 15px 25px;
-            background: #ffffff;
-            border: 1px solid #d2e3fc;
-            border-radius: 16px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            flex-direction: column;
+            color: var(--white);
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(3, 12, 30, 0.65),
+                    rgba(5, 20, 45, 0.40)
+                ),
+                url('assets/biocellar-background.png')
+                center / cover fixed no-repeat;
+            background-color: #061329;
         }
 
-        .back-arcade-btn {
+        button,
+        a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        a {
             text-decoration: none;
-            color: #0066ff;
-            font-weight: 700;
-            font-size: 14px;
-            background: #e8f0fe;
-            padding: 10px 20px;
-            border-radius: 25px;
-            border: 1px solid #baddff;
-            transition: 0.3s;
-            display: inline-flex;
-            align-items: center;
         }
 
-        .back-arcade-btn:hover {
-            background: #0066ff;
-            color: #ffffff;
-            box-shadow: 0 4px 10px rgba(0, 102, 255, 0.2);
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 4px;
         }
 
-        .main-title-box h2 {
-            margin: 0;
-            color: #0046ad;
-            font-size: 22px;
-            font-weight: bold;
-            text-align: center;
+        svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
         }
 
-        .header-right-group {
+        /* =========================================
+           2. PREMIUM NAVBAR
+        ========================================= */
+
+        .header-container {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(5, 14, 29, 0.94);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 217, 245, 0.22);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .navbar {
+            max-width: 1800px;
+            min-height: 82px;
+            padding: 12px 3%;
+            margin: auto;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 20px;
         }
 
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-shrink: 0;
+        }
+
+        .brand img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            color: white;
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: -0.8px;
+            white-space: nowrap;
+        }
+
+        .brand-name span {
+            color: #22d3ee;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            color: #a8b6ca;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 11px 13px;
+            border-radius: 12px;
+            white-space: nowrap;
+            transition: 0.25s ease;
+        }
+
+        .nav-item svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .nav-item:hover {
+            color: #67e8f9;
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .nav-item.active {
+            color: white;
+            background: linear-gradient(135deg, #00b9e7, #087de0);
+            box-shadow: 0 4px 18px rgba(0, 183, 255, 0.30);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        /* =========================================
+           3. LANGUAGE SWITCHER
+        ========================================= */
+
         .lang-switcher {
             display: flex;
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            padding: 3px;
-            border-radius: 20px;
+            gap: 3px;
+            padding: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(103, 232, 249, 0.25);
+            border-radius: 13px;
         }
 
         .lang-btn {
-            background: none;
+            padding: 9px 12px;
             border: none;
-            padding: 6px 14px;
-            font-weight: bold;
-            font-size: 13px;
-            border-radius: 16px;
-            cursor: pointer;
-            color: #64748b;
-            transition: all 0.3s;
+            border-radius: 9px;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 800;
+            transition: 0.25s ease;
         }
 
         .lang-btn.active {
-            background-color: #0066ff;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(135deg, #00d9f5, #00a8e8);
+            color: #052238;
+            box-shadow: 0 0 14px rgba(0, 217, 245, 0.3);
         }
 
-        .score-board {
-            background-color: #fff3cd;
-            border: 1px solid #ffeeba;
-            padding: 8px 18px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 14px;
-            color: #856404;
-            text-align: right;
-            line-height: 1.4;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-            min-width: 170px;
-        }
+        /* =========================================
+           4. CLASSROOM MODE
+        ========================================= */
 
-        /* RUANG UTAMA KUIZ PANTAS */
-        .quiz-container {
-            max-width: 800px;
-            margin: 40px auto;
-            background: #ffffff;
-            border: 1px solid #d2e3fc;
-            border-radius: 20px;
-            padding: 35px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
-        }
-
-        .quiz-info-bar {
+        .class-mode {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
-            font-weight: bold;
-            color: #475569;
-            font-size: 16px;
+            gap: 8px;
         }
 
-        .timer-box {
-            background: #fee2e2;
-            color: #991b1b;
-            padding: 8px 18px;
-            border-radius: 20px;
-            border: 1px solid #fecaca;
-            font-size: 15px;
-            transition: all 0.3s;
+        .class-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 14px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 30px;
+            color: #bae6fd;
+            background: rgba(14, 165, 233, 0.1);
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
         }
 
-        .timer-box.warning {
-            background: #ef4444;
-            color: #ffffff;
-            animation: pulse 0.5s infinite alternate;
+        .class-badge svg {
+            color: #38bdf8;
         }
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            100% { transform: scale(1.08); }
+        .exit-class {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 42px;
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.25s;
         }
 
-        .question-header-area {
+        .exit-class:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* =========================================
+           5. STUDENT PROFILE
+        ========================================= */
+
+        .profile-container {
+            position: relative;
+        }
+
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 230px;
+            padding: 6px 12px 6px 6px;
+            background: rgba(0, 183, 230, 0.08);
+            border: 1px solid rgba(0, 217, 245, 0.3);
+            border-radius: 40px;
+            color: white;
+            transition: 0.25s;
+        }
+
+        .profile-trigger:hover {
+            background: rgba(0, 183, 230, 0.16);
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d9f5, #087de0);
+            color: #06243e;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .profile-mini {
+            min-width: 0;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .profile-name {
+            max-width: 135px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .profile-role {
+            color: #22d3ee;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .chevron {
+            width: 15px;
+            height: 15px;
+            color: #94a3b8;
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 15px);
+            width: 290px;
+            max-width: calc(100vw - 30px);
+            padding: 22px;
+            background: #10243d;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 22px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+            animation: fadeUp 0.2s ease;
+        }
+
+        .profile-dropdown-header {
             text-align: center;
+            padding-bottom: 17px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        .question-text {
-            font-size: 20px;
-            font-weight: bold;
-            color: #0f172a;
-            margin-bottom: 15px;
-            line-height: 1.5;
+        .avatar-large {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 12px;
         }
 
-        /* KUMPULAN BUTANG AUDIO (DENGAR & STOP) */
-        .audio-controls {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
+        .avatar-large svg {
+            width: 28px;
+            height: 28px;
         }
 
-        .question-audio-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: linear-gradient(135deg, #0ea5e9, #0284c7);
-            color: #ffffff;
-            border: none;
-            padding: 8px 16px;
+        .dropdown-name {
+            font-size: 18px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .dropdown-badge {
+            display: inline-block;
+            margin-top: 9px;
+            padding: 5px 12px;
+            background: rgba(56, 189, 248, 0.1);
+            color: #67e8f9;
             border-radius: 20px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
-            transition: all 0.3s ease;
+            font-size: 12px;
         }
 
-        .question-audio-btn:hover {
-            transform: scale(1.05);
-            background: linear-gradient(135deg, #0284c7, #0369a1);
-        }
-
-        .stop-audio-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: linear-gradient(135deg, #ef4444, #dc2626);
-            color: #ffffff;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
-            transition: all 0.3s ease;
-        }
-
-        .stop-audio-btn:hover {
-            transform: scale(1.05);
-            background: linear-gradient(135deg, #dc2626, #b91c1c);
-        }
-
-        .options-grid {
+        .profile-details {
             display: grid;
-            grid-template-columns: 1fr;
+            gap: 13px;
+            margin: 18px 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            color: #a8bbd0;
+        }
+
+        .detail-row strong {
+            color: white;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-row .status-active {
+            color: #4ade80;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid rgba(248, 113, 113, 0.25);
+            border-radius: 11px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        /* =========================================
+           6. HAMBURGER MENU
+        ========================================= */
+
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            align-items: center;
+            justify-content: center;
+            background: rgba(56, 189, 248, 0.08);
+            color: #67e8f9;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 12px;
+        }
+
+        .menu-toggle svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .mobile-exit {
+            display: none;
+        }
+
+        /* =========================================
+           7. MAIN DASHBOARD
+        ========================================= */
+
+        .dashboard {
+            width: min(1240px, 92%);
+            margin: 0 auto;
+            padding: clamp(22px, 4vh, 48px) 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: clamp(20px, 3vh, 32px);
+        }
+
+        /* =========================================
+           8. HERO SECTION
+        ========================================= */
+
+        .hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            text-align: center;
+            padding: clamp(24px, 4vh, 42px) 25px;
+            border-radius: 26px;
+            border: 1px solid rgba(103, 232, 249, 0.25);
+            background: linear-gradient(
+                120deg,
+                rgba(9, 36, 68, 0.95),
+                rgba(16, 36, 72, 0.90),
+                rgba(33, 24, 76, 0.88)
+            );
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.22);
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 300px;
+            height: 300px;
+            top: -180px;
+            left: -70px;
+            background: #00b7ff;
+            filter: blur(90px);
+            opacity: 0.22;
+            border-radius: 50%;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 260px;
+            height: 260px;
+            right: -60px;
+            bottom: -170px;
+            background: #8b5cf6;
+            filter: blur(80px);
+            opacity: 0.25;
+            border-radius: 50%;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(103, 232, 249, 0.22);
+            background: rgba(56, 189, 248, 0.08);
+            color: #a5e9fc;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-size: clamp(27px, 3.2vw, 43px);
+            line-height: 1.2;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .gradient-text {
+            color: #38bdf8;
+            background: linear-gradient(
+                90deg,
+                #22d3ee,
+                #60a5fa,
+                #c4b5fd
+            );
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-description {
+            color: #c2d5e8;
+            max-width: 850px;
+            margin: auto;
+            font-size: clamp(14px, 1.2vw, 17px);
+            line-height: 1.7;
+        }
+
+        /* =========================================
+           9. SECTION HEADING
+        ========================================= */
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             gap: 15px;
         }
 
-        .option-btn {
-            background: #f8fafc;
-            border: 2px solid #cbd5e1;
-            padding: 16px 20px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            color: #334155;
-            cursor: pointer;
-            text-align: left;
-            transition: all 0.2s;
+        .section-heading h2 {
+            font-size: clamp(19px, 2vw, 24px);
+            font-weight: 800;
         }
 
-        .option-btn:hover:not(:disabled) {
-            border-color: #0066ff;
-            background: #e8f0fe;
-            color: #0046ad;
-            transform: translateY(-2px);
+        .section-heading p {
+            color: #a8bbd0;
+            font-size: 13px;
+            margin-top: 5px;
         }
 
-        @keyframes shake {
-            0% { transform: translateX(0); }
-            20% { transform: translateX(-6px); }
-            40% { transform: translateX(6px); }
-            60% { transform: translateX(-6px); }
-            80% { transform: translateX(6px); }
-            100% { transform: translateX(0); }
+        .module-count {
+            color: #a5e9fc;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 20px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
         }
 
-        .option-btn.correct {
-            border-color: #10b981 !important;
-            background: #d1fae5 !important;
-            color: #065f46 !important;
-            box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+        /* =========================================
+           10. PREMIUM LEARNING CARDS
+        ========================================= */
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(18px, 2.5vw, 32px);
         }
 
-        .option-btn.wrong {
-            border-color: #ef4444 !important;
-            background: #fee2e2 !important;
-            color: #991b1b !important;
-            animation: shake 0.4s ease-in-out;
-        }
+        .module-card {
+            --accent: #087de0;
+            --accent-dark: #0759c7;
+            --soft: #e3f3ff;
 
-        .start-screen, .result-screen {
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             text-align: center;
-            padding: 30px 20px;
+            padding: 24px 30px 28px;
+            color: var(--dark);
+            background: linear-gradient(145deg, #ffffff, #eff7ff);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 26px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: fadeUp 0.65s ease both;
         }
 
-        .start-screen h2, .result-screen h2 {
-            color: #0046ad;
-            font-size: 28px;
+        .plant-card {
+            --accent: #16a34a;
+            --accent-dark: #087c3b;
+            --soft: #dcfce7;
+
+            background: linear-gradient(145deg, #ffffff, #effbf3);
+            animation-delay: 0.12s;
+        }
+
+        .module-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(
+                90deg,
+                var(--accent),
+                var(--accent-dark)
+            );
+        }
+
+        @media (hover: hover) {
+            .module-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 45px rgba(0, 0, 0, 0.32);
+            }
+        }
+
+        .card-top {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .module-number {
+            color: var(--accent-dark);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: var(--soft);
+            color: var(--accent-dark);
+            display: grid;
+            place-items: center;
+        }
+
+        .image-stage {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: clamp(145px, 26vh, 250px);
+            margin: 3px 0 10px;
+        }
+
+        .image-stage::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 190px;
+            height: 190px;
+            max-width: 80%;
+            max-height: 90%;
+            border-radius: 50%;
+            background: var(--soft);
+            filter: blur(25px);
+        }
+
+        .cell-image {
+            width: min(100%, 290px);
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.12));
+            animation: floatImage 4s ease-in-out infinite;
+        }
+
+        .plant-card .cell-image {
+            animation-delay: -2s;
+        }
+
+        .module-card h3 {
+            font-size: clamp(24px, 2.4vw, 32px);
+            font-weight: 850;
+            color: var(--accent-dark);
+            line-height: 1.2;
+            margin-bottom: 9px;
+        }
+
+        .card-description {
+            font-size: 15px;
+            line-height: 1.65;
+            color: #52647b;
+            max-width: 400px;
             margin-bottom: 15px;
         }
 
-        .start-screen p, .result-screen p {
-            color: #64748b;
-            font-size: 16px;
-            margin-bottom: 25px;
+        .feature-tags {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-bottom: 20px;
+        }
+
+        .feature-tag {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            background: var(--soft);
+            color: var(--accent-dark);
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .feature-tag svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        .explore-btn {
+            width: 100%;
+            max-width: 380px;
+            min-height: 49px;
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 20px;
+            border-radius: 13px;
+            color: white;
+            background: linear-gradient(
+                120deg,
+                var(--accent),
+                var(--accent-dark)
+            );
+            font-size: 15px;
+            font-weight: 800;
+            box-shadow: 0 7px 18px rgba(0, 0, 0, 0.12);
+            transition: 0.25s ease;
+        }
+
+        .explore-btn:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 9px 22px rgba(0, 0, 0, 0.2);
+        }
+
+        .explore-btn .arrow-icon {
+            transition: transform 0.25s;
+        }
+
+        .explore-btn:hover .arrow-icon {
+            transform: translateX(4px);
+        }
+
+        /* =========================================
+           11. FOOTER
+        ========================================= */
+
+        .footer-container {
+            padding: 17px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(103, 232, 249, 0.12);
+            background: rgba(4, 12, 26, 0.55);
+        }
+
+        .footer-container p {
+            font-size: 12px;
+            color: #a8bbd0;
             line-height: 1.6;
         }
 
-        .action-btn {
-            background: linear-gradient(135deg, #0066ff, #0046ad);
-            color: white;
-            border: none;
-            padding: 15px 40px;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 30px;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0, 102, 255, 0.3);
-            transition: 0.3s;
+        /* =========================================
+           12. ANIMATIONS
+        ========================================= */
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        .action-btn:hover {
-            background: linear-gradient(135deg, #0046ad, #002b6b);
-            box-shadow: 0 0 20px rgba(0, 102, 255, 0.5);
+        @keyframes floatImage {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-7px);
+            }
         }
-    </style>
+
+        /* =========================================
+           13. RESPONSIVE HYBRID NAVIGATION
+        ========================================= */
+
+        @media (max-width: 1550px) {
+
+            .navbar {
+                gap: 12px;
+                padding-left: 2%;
+                padding-right: 2%;
+            }
+
+            .nav-item {
+                padding: 10px 9px;
+                font-size: 13px;
+                gap: 5px;
+            }
+
+            .brand-name {
+                font-size: 20px;
+            }
+
+            .brand img {
+                width: 45px;
+                height: 45px;
+            }
+
+            .nav-actions {
+                gap: 8px;
+            }
+        }
+
+        @media (max-width: 1280px) {
+
+            .navbar {
+                min-height: 72px;
+                padding: 10px 4%;
+            }
+
+            .menu-toggle {
+                display: flex;
+                flex-shrink: 0;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: calc(100% + 8px);
+                left: 3%;
+                right: 3%;
+                padding: 14px;
+                background: #0b1c32;
+                border: 1px solid rgba(56, 189, 248, 0.25);
+                border-radius: 18px;
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+                flex-direction: column;
+                align-items: stretch;
+                max-height: 75dvh;
+                overflow-y: auto;
+            }
+
+            .nav-links.open {
+                display: flex;
+                animation: fadeUp 0.2s ease;
+            }
+
+            .nav-item {
+                justify-content: flex-start;
+                padding: 13px 15px;
+                font-size: 15px;
+                gap: 12px;
+            }
+
+            .nav-item svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .brand {
+                margin-right: auto;
+            }
+        }
+
+        /* =========================================
+           14. ADAPTIVE SHORT-SCREEN LAYOUT
+        ========================================= */
+
+        @media (min-width: 801px) and (max-height: 820px) {
+
+            .dashboard {
+                padding-top: 20px;
+                padding-bottom: 20px;
+                gap: 18px;
+            }
+
+            .hero {
+                padding: 20px;
+            }
+
+            .hero-badge {
+                margin-bottom: 10px;
+            }
+
+            .hero h1 {
+                font-size: clamp(27px, 2.7vw, 36px);
+                margin-bottom: 8px;
+            }
+
+            .module-card {
+                padding: 17px 25px 21px;
+            }
+
+            .image-stage {
+                height: clamp(125px, 23vh, 190px);
+                margin-bottom: 7px;
+            }
+
+            .card-description {
+                margin-bottom: 10px;
+                font-size: 14px;
+            }
+
+            .feature-tags {
+                margin-bottom: 14px;
+            }
+
+            .footer-container {
+                padding: 12px 20px;
+            }
+        }
+
+        /* =========================================
+           15. TABLET AND MOBILE
+        ========================================= */
+
+        @media (max-width: 800px) {
+
+            body {
+                background-attachment: scroll;
+            }
+
+            .dashboard {
+                width: 92%;
+                padding: 24px 0;
+                gap: 22px;
+            }
+
+            .hero {
+                padding: 27px 18px;
+            }
+
+            .card-container {
+                grid-template-columns: 1fr;
+                max-width: 580px;
+                width: 100%;
+                margin: auto;
+            }
+
+            .module-card {
+                padding: 22px 24px 25px;
+            }
+
+            .image-stage {
+                height: 230px;
+            }
+
+            .exit-class span {
+                display: none;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 10px 12px;
+                gap: 8px;
+                min-height: 66px;
+            }
+
+            .brand {
+                gap: 4px;
+            }
+
+            .brand img {
+                width: 37px;
+                height: 37px;
+            }
+
+            .brand-name {
+                font-size: 17px;
+            }
+
+            .menu-toggle {
+                width: 36px;
+                height: 38px;
+            }
+
+            .lang-btn {
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+
+            .nav-actions {
+                gap: 6px;
+            }
+
+            .profile-trigger {
+                padding: 4px;
+                border-radius: 50%;
+            }
+
+            .profile-mini,
+            .profile-trigger .chevron {
+                display: none;
+            }
+
+            .avatar {
+                width: 33px;
+                height: 33px;
+            }
+
+            .class-badge {
+                padding: 8px;
+            }
+
+            .class-badge span {
+                display: none;
+            }
+
+            .exit-class {
+                display: none;
+            }
+
+            .mobile-exit:not([hidden]) {
+                display: flex;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+
+            .hero-badge {
+                font-size: 9px;
+                letter-spacing: 0.5px;
+            }
+
+            .section-heading h2 {
+                font-size: 19px;
+            }
+
+            .section-heading p {
+                font-size: 12px;
+            }
+
+            .module-count {
+                font-size: 10px;
+                padding: 6px 9px;
+            }
+
+            .image-stage {
+                height: 210px;
+            }
+
+            .profile-dropdown {
+                right: 0;
+                width: 270px;
+            }
+
+            .avatar-large {
+                width: 60px;
+                height: 60px;
+            }
+        }
+
+        @media (max-width: 370px) {
+
+            .brand-name {
+                font-size: 14px;
+            }
+
+            .brand img {
+                width: 30px;
+                height: 30px;
+            }
+
+            .navbar {
+                gap: 5px;
+                padding: 10px 8px;
+            }
+
+            .nav-actions {
+                gap: 4px;
+            }
+
+            .lang-btn {
+                padding: 7px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+/* =========================================
+   VERSION 2.1
+   PREMIUM COMPACT DESKTOP DASHBOARD
+========================================= */
+
+@media (min-width: 801px) and (max-height: 850px) {
+
+    .navbar {
+        min-height: 64px;
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    .dashboard {
+        padding: 14px 0;
+        gap: 12px;
+    }
+
+    .hero {
+        padding: 15px 20px;
+    }
+
+    .hero-badge {
+        margin-bottom: 7px;
+        padding: 5px 12px;
+    }
+
+    .hero h1 {
+        font-size: clamp(25px, 2.6vw, 34px);
+        margin-bottom: 6px;
+    }
+
+    .hero-description {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .section-heading h2 {
+        font-size: 20px;
+    }
+
+    .section-heading p {
+        margin-top: 3px;
+    }
+
+    .module-card {
+        padding: 14px 24px 16px;
+    }
+
+    .card-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .image-stage {
+        height: clamp(105px, 19vh, 160px);
+        margin: 0 0 5px;
+    }
+
+    .module-card h3 {
+        font-size: clamp(22px, 2.1vw, 28px);
+        margin-bottom: 5px;
+    }
+
+    .card-description {
+        margin-bottom: 8px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .feature-tags {
+        margin-bottom: 10px;
+    }
+
+    .explore-btn {
+        min-height: 42px;
+        padding: 9px 16px;
+    }
+
+    .footer-container {
+        padding: 9px 20px;
+    }
+}
+
+/* =========================================
+   HOME VERSION 2.2
+   BALANCED & COMPACT DASHBOARD EDITION
+========================================= */
+
+/* Balanced desktop dashboard */
+
+@media (min-width: 801px) {
+
+    .dashboard {
+        width: min(1100px, 92%);
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .card-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px;
+    }
+
+    .module-card {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .cell-image {
+        width: min(100%, 320px);
+    }
+
+    .image-stage {
+        height: clamp(160px, 25vh, 240px);
+    }
+
+    .explore-btn {
+        width: 100%;
+        max-width: 340px;
+    }
+
+    .card-description {
+        max-width: 360px;
+    }
+
+    .hero h1 {
+        font-size: clamp(27px, 2.8vw, 38px);
+    }
+}
+
+
+/* Compact laptop and short-screen layout */
+
+@media (min-width: 801px) and (max-height: 850px) {
+
+    .dashboard {
+        padding: 12px 0;
+        gap: 12px;
+    }
+
+    .hero {
+        padding: 14px 20px;
+    }
+
+    .hero h1 {
+        font-size: clamp(25px, 2.5vw, 34px);
+    }
+
+    .module-card {
+        padding: 13px 22px 16px;
+    }
+
+    .image-stage {
+        height: clamp(120px, 22vh, 180px);
+        margin: 0 0 4px;
+    }
+
+    .module-card h3 {
+        font-size: clamp(22px, 2.1vw, 28px);
+        margin-bottom: 5px;
+    }
+
+    .card-description {
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .feature-tags {
+        margin-bottom: 10px;
+    }
+
+    .explore-btn {
+        min-height: 42px;
+        padding: 9px 16px;
+    }
+}
+
+
+/* Tablet layout */
+
+@media (min-width: 801px) and (max-width: 1050px) {
+
+    .dashboard {
+        width: 92%;
+    }
+
+    .card-container {
+        gap: 18px;
+    }
+
+    .module-card {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+}
+
+
+
+    
+
+.game-shell{width:min(1320px,94%);margin:20px auto;flex:1;display:grid;gap:14px;color:#eaf4ff}.game-shell [hidden]{display:none!important}.back{color:#a5d2ff;font-weight:700;text-decoration:none}.game-hero,.speed-panel,.stats{background:linear-gradient(120deg,#fff,#fff0e8);color:#24354b;border:1px solid #edbba5;border-radius:18px;padding:18px}.game-hero{border-left:5px solid #b95738;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.game-hero h1{font-size:clamp(25px,3vw,40px);margin:5px 0}.game-hero small{color:#a0442b;font-weight:800;letter-spacing:1px}.game-hero p{margin:0;color:#475569}.tools{display:flex;gap:8px;flex-wrap:wrap}.game-shell button,dialog button{font:inherit;font-weight:700;cursor:pointer;border:1px solid #edbba5;border-radius:10px;padding:11px 15px;background:#fff7f2;color:#713c2d;min-height:44px}.game-shell button:focus-visible,dialog button:focus-visible{outline:3px solid #2563eb;outline-offset:3px}.game-shell button.primary{background:#a94b30;color:white;border-color:#a94b30}.game-shell button:disabled{cursor:default}.stats{width:min(760px,100%);justify-self:center;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;text-align:center}.stats>div+div{border-left:1px solid #edbba5}.stats small,.stats strong{display:block}.stats strong{font-size:22px;color:#a0442b}.speed-panel{width:min(1000px,100%);justify-self:center;text-align:center;padding:clamp(16px,3vw,32px)}.speed-panel h2{margin:12px 0;font-size:clamp(21px,2.5vw,30px)}.speed-panel p{line-height:1.5}.speed-panel .primary{min-width:min(260px,100%)}.speed-icon{font-size:48px}.question-top{display:flex;align-items:center;gap:18px;text-align:left}.segments{display:flex;gap:6px;flex:1}.segments i{height:8px;background:#e5d5cc;flex:1;border-radius:8px}.segments i.current{background:#b95738}.segments i.good{background:#15803d}.segments i.bad{background:#dc2626}.segments i.timeout{background:#a16207}.clock{width:88px;height:88px;flex-shrink:0}.clock circle{fill:none;stroke-width:7}.clock text{fill:#24354b;font-weight:800}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.options button{background:white;color:#24354b;display:flex;align-items:center;text-align:left;gap:12px;min-height:76px;line-height:1.45;border:2px solid #e7d4c9;transition:transform .15s}.options button:not(:disabled):hover{transform:translateY(-2px);border-color:#b95738}.options b{display:grid;place-items:center;min-width:30px;height:30px;border-radius:8px;background:#f4d6c5;color:#713c2d}.options button.good{background:#dcfce7;border-color:#15803d}.options button.bad{background:#fee2e2;border-color:#dc2626}.notice{padding:12px;border-radius:10px;background:#fff7ed;color:#713c2d;min-height:48px}.notice.good{background:#dcfce7;color:#166534}.notice.bad{background:#fee2e2;color:#991b1b}.record-note{text-align:center;font-size:13px;color:#cbd5e1}.review-item{text-align:left;background:white;border:1px solid #edbba5;border-radius:12px;padding:14px;margin:10px 0}.review-item p{margin:5px 0}.result-score{font-size:48px;color:#a0442b;font-weight:800}.confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}.confetti i{position:absolute;top:-15px;width:9px;height:14px;animation:fall 2s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(650deg)}}.urgent{animation:pulse .7s infinite alternate}@keyframes pulse{to{transform:scale(1.06)}}dialog{width:min(540px,92vw);max-height:85vh;overflow:auto;margin:auto;padding:24px;border:1px solid #edbba5;border-radius:18px;background:#fff0e8;color:#24354b}dialog::backdrop{background:#030b18c9}dialog li{margin:10px 0} @media(max-width:600px){.options{grid-template-columns:1fr;gap:8px}.options button{min-height:58px}.stats strong{font-size:18px}.stats small{font-size:11px}.game-shell{width:96%}.clock{width:70px;height:70px}}@media(prefers-reduced-motion:reduce){.urgent,.confetti i{animation:none}.options button{transition:none}}
+
+/* V2.1 Apricot Arcade */
+.clock{width:108px;height:108px}.segments i{height:22px;display:grid;place-items:center;font-style:normal;color:white;font-size:13px;font-weight:800}.options button:nth-child(1) b{background:#dbeafe;color:#1d4ed8}.options button:nth-child(2) b{background:#ede9fe;color:#6d28d9}.options button:nth-child(3) b{background:#ffdfcd;color:#9a3412}.options button:nth-child(4) b{background:#ccfbf1;color:#0f766e}.answer-status{margin-left:auto;font-size:22px}.good .answer-status{color:#15803d}.bad .answer-status{color:#dc2626}.score-pop{animation:scorePop .45s ease-out;display:inline-block;font-weight:800;margin-right:8px}@keyframes scorePop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}.question-enter{animation:questionEnter .25s ease-out}@keyframes questionEnter{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}.result-stars{font-size:30px;color:#b45309;letter-spacing:5px}.result-stars .empty{color:#c9b9ae}.result-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px auto;max-width:620px}.result-counts div{padding:12px 5px;border-radius:12px;font-size:14px}.result-counts strong{display:block;font-size:25px}.result-counts div:nth-child(1){background:#dcfce7;color:#166534}.result-counts div:nth-child(2){background:#fee2e2;color:#991b1b}.result-counts div:nth-child(3){background:#fef3c7;color:#92400e}.result-detail{max-width:620px;margin:12px auto 18px;background:white;border:1px solid #edbba5;border-radius:12px;padding:14px;text-align:left}.result-track{height:10px;background:#f0e0d7;border-radius:10px;overflow:hidden;margin:8px 0 12px}.result-track span{display:block;height:100%;background:#b95738;border-radius:10px}.result-detail p{margin:4px 0}.result-motivation{color:#475569}.result-medal{display:grid;place-items:center;background:#ffdfcd;border-radius:50%;width:76px;height:76px;margin:auto}.result-actions{max-width:620px;margin:auto}.result-actions .primary{width:100%}.result-actions button:not(.primary){flex:1}@media(max-width:600px){.clock{width:84px;height:84px}.segments i{height:18px}.result-stars{font-size:25px}}@media(prefers-reduced-motion:reduce){.score-pop,.question-enter{animation:none}}
+
+.game-shell .activity-dashboard{width:100%;max-width:760px;margin:12px auto 14px;padding:12px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;text-align:left;position:sticky;left:0;box-sizing:border-box}
+.game-shell .activity-dashboard .stats{width:100%;padding:0 0 10px;gap:0;background:none;border:0;border-radius:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.game-shell .activity-dashboard .stats>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:2px 7px;border:0;box-shadow:none;min-width:0}
+.game-shell .activity-dashboard .stats>div+div{border-left:1px solid #e2e8f0}
+.game-shell .stat-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px}
+.game-shell .stat-icon svg{width:21px;height:21px}
+.game-shell .stat-placed{--stat-ink:#075985;--stat-bg:#e0f2fe}
+.game-shell .stat-score{--stat-ink:#6b21a8;--stat-bg:#f3e8ff}
+.game-shell .stat-best{--stat-ink:#85550b;--stat-bg:#fff3d6}
+.game-shell .activity-dashboard .stat-icon{color:var(--stat-ink);background:var(--stat-bg)}
+.game-shell .activity-dashboard .stats small{color:var(--stat-ink);font-size:12px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.game-shell .activity-dashboard .stats strong{color:var(--stat-ink);font-size:22px;line-height:1.15}
+.game-shell .activity-progress{padding:10px 12px;background:#eaf2ff;border:1px solid #bfdbfe;border-radius:10px;color:#1e40af}
+.game-shell .progress-heading,.game-shell .progress-heading>span{display:flex;align-items:center;gap:7px}
+.game-shell .progress-heading{justify-content:space-between;font-size:13px}
+.game-shell .progress-heading svg{width:17px;height:17px;color:#2563eb}
+.game-shell #progressPercent{font-size:19px;color:#1d4ed8;font-variant-numeric:tabular-nums}
+.game-shell .activity-progress .progress-track{height:11px;margin:6px 0;background:#c5d8f5;border-radius:20px}
+.game-shell .activity-progress #progress{background:linear-gradient(90deg,#2563eb,#3b82f6);border-radius:20px;transition:width .25s ease}
+.game-shell .progress-message{font-size:12px;line-height:1.35;color:#1e40af}
+@media(max-width:600px){.game-shell .activity-dashboard{padding:8px;margin:9px auto 12px}.game-shell .activity-dashboard .stats>div{padding:2px 4px}.game-shell .activity-dashboard .stats small{font-size:11px}.game-shell .activity-dashboard .stats strong{font-size:19px}.game-shell .stat-icon{width:29px;height:29px}.game-shell .activity-progress{padding:8px}.game-shell .progress-heading{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.game-shell .activity-progress #progress{transition:none}}
+
+
+
+.game-shell .game-sidebar{display:grid;gap:12px;min-width:0;align-content:start}
+.game-shell .game-sidebar .activity-dashboard{position:static;margin:0;max-width:none;width:100%;padding:12px}
+.game-shell .game-sidebar .activity-dashboard h2{font-size:17px;color:#243c53;margin:0 0 8px;text-align:left}
+.game-shell .game-sidebar .activity-dashboard .stats{grid-template-columns:1fr;padding:0 0 8px}
+.game-shell .game-sidebar .activity-dashboard .stats>div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;justify-content:start;gap:6px;padding:5px 0;text-align:left}
+.game-shell .game-sidebar .activity-dashboard .stats>div+div{border-left:0;border-top:1px solid #e2e8f0}
+.game-shell .game-sidebar .activity-dashboard .stats small{text-align:left;font-size:11px}
+.game-shell .game-sidebar .activity-dashboard .stats strong{font-size:17px;white-space:nowrap}
+.game-shell .game-sidebar .stat-icon{width:28px;height:28px;border-radius:8px}
+.game-shell .game-sidebar .stat-icon svg{width:17px;height:17px}
+.game-shell .game-sidebar .activity-progress{padding:8px}
+.game-shell .game-sidebar .progress-heading{font-size:11px;gap:3px}
+.game-shell .game-sidebar .progress-heading>span{gap:4px}
+.game-shell .game-sidebar #progressPercent{font-size:15px}
+.game-shell .game-sidebar .progress-message{font-size:11px}
+.game-shell .game-hero{padding:12px 16px;gap:10px}
+.game-shell .game-hero h1{font-size:clamp(24px,2.6vw,36px);margin:4px 0}
+.game-shell .activity-picker{padding:10px 14px}
+.game-shell .activity-picker h2{font-size:18px}
+.game-shell .activity-picker p{margin:3px 0 7px}
+.game-shell .tabs button{padding:6px 12px;gap:9px}
+.game-shell .tabs img{width:60px;height:60px}
+.game-shell .activity-info strong{font-size:17px}
+
+
+@media(max-width:800px){
+ .game-shell .game-sidebar .activity-dashboard .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .game-shell .game-sidebar .activity-dashboard .stats>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px;text-align:center}
+ .game-shell .game-sidebar .activity-dashboard .stats>div+div{border-top:0;border-left:1px solid #e2e8f0}
+ .game-shell .game-sidebar .activity-dashboard .stats small{text-align:center}
+ .game-shell .game-sidebar .activity-dashboard h2{font-size:15px}
+ .game-shell .game-sidebar .activity-dashboard{padding:9px}
+ .game-shell .game-sidebar{gap:8px}
+}
+
+.game-shell .back{display:inline-flex;align-items:center;justify-self:start;min-height:44px;padding:10px 18px;background:#e0f2fe;color:#075985;border:1px solid #7dd3fc;border-radius:12px;box-shadow:0 4px 14px #0003;transition:background .2s,transform .2s}
+.game-shell .back:hover{background:#bae6fd;transform:translateX(-2px)}
+.game-shell .back:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+.game-shell{width:min(1440px,94%);align-content:start}
+.game-shell .game-hero{background:linear-gradient(135deg,#fff,#fff2e9 55%,#ffe0ce);color:#77351f;border:1px solid #edbba5}
+.game-shell .game-hero small{color:#994326}
+.game-shell .game-hero .tools button{background:#fffaf6;color:#994326;border-color:#e8bba5}
+.speed-work{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+.speed-main{min-width:0;display:grid;gap:12px}
+.game-shell .speed-panel{width:100%;max-width:none;background:#fff2e9}
+.game-shell button.primary{background:#ffbd9b;color:#662a17;border-color:#ed9b76}
+.game-shell button:disabled,dialog button:disabled{opacity:.5;cursor:not-allowed}
+.game-shell .progress-track{overflow:hidden}
+.game-shell #progress{height:100%;width:0}
+.game-shell .stats{display:grid}
+.game-shell .segments i.current{background:#994326}
+.clock{width:108px;height:108px}
+#resultPanel{position:fixed;inset:0;margin:auto;text-align:center;width:min(540px,92vw);max-height:85vh;background:linear-gradient(145deg,#493025,#142338);color:#f0f7ff;border:1px solid #ba8b76;border-radius:20px;isolation:isolate}
+#resultPanel h2{margin:8px 0;font-size:24px}
+#resultPanel .result-motivation{color:#e3eaf4}
+#resultPanel .result-medal{background:#624637;border:1px solid #c89a7e;color:#fbbf24}
+#resultPanel .result-ring{width:126px;height:126px;margin:14px auto;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#ffbd9b var(--score-pct,0%),#594c49 0);position:relative}
+#resultPanel .result-ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:#28303d}
+#resultPanel #finalScore{position:relative;font-size:34px;color:#ffd0b5;animation:speedPop .5s ease both}
+@keyframes speedPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+#resultPanel .result-stars{color:#fbbf24}
+#resultPanel .result-detail{background:#ffffff12;color:#fff;border-color:#ffffff30}
+#resultPanel .result-track span{background:#ffbd9b}
+#resultPanel .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#resultPanel .result-actions button{min-width:0;background:#59463f;color:#fff;border-color:#9b7666}
+#resultPanel #nextChallenge{grid-column:1/-1;background:#ffbd9b;color:#662a17}
+#resultPanel #menu{background:#e0f2fe;color:#075985;border-color:#7dd3fc}
+#resultPanel #reviewBtn{grid-column:1/-1}
+#resultPanel #closeResult{position:absolute;top:10px;right:10px;padding:5px 12px}
+#resultPanel .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+#newBest{color:#fde68a;background:#51432e;border:1px solid #fbbf24;border-radius:10px;padding:8px;margin:8px 0}
+#resultSummary{text-align:center}
+#review{color:#24354b}
+@media(max-width:800px){.speed-work{grid-template-columns:1fr}.game-shell{width:96%}}
+@media(max-width:600px){.clock{width:84px;height:84px}}
+@media(prefers-reduced-motion:reduce){#resultPanel #finalScore{animation:none}}
+
+/* V3.1 compact results — consistent with Drag & Drop */
+#resultPanel{box-sizing:border-box;width:min(540px,92vw);max-height:calc(100dvh - 32px);padding:18px 24px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#9b7666 transparent}
+#resultPanel .result-medal{width:56px;height:56px;font-size:32px;margin:0 auto 6px}
+#resultPanel #resultTitle{display:block;margin:6px 0;font-size:23px;line-height:1.2}
+#resultPanel .result-motivation{display:block;font-size:14px;line-height:1.3;margin:4px 0}
+#resultPanel .result-ring{width:104px;height:104px;margin:10px auto}
+#resultPanel #finalScore{font-size:30px}
+#resultPanel .result-stars{font-size:22px;line-height:1.1;margin:4px 0}
+#resultPanel .result-counts{display:flex;justify-content:center;gap:8px;margin:9px 0;flex-wrap:wrap}
+#resultPanel .result-counts div{flex:1;min-width:0;padding:6px 3px;font-size:11px}
+#resultPanel .result-counts strong{font-size:18px}
+#resultPanel .result-detail{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 18px;margin:8px 0;padding:6px 8px;font-size:13px}
+#resultPanel .result-detail p{margin:0}
+#resultPanel .result-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;margin:10px 0 0}
+#resultPanel #nextChallenge{grid-area:1/1/2/3}
+#resultPanel #again{grid-area:2/1/3/2;width:100%;min-width:0}
+#resultPanel #menu{grid-area:2/2/3/3}
+#resultPanel #reviewBtn{grid-area:3/1/4/3}
+#resultPanel .result-actions button{font-size:14px;line-height:1.3;min-height:40px;padding:8px}
+#resultPanel #resultSave{font-size:13px;margin:8px 0 0}
+#resultPanel #closeResult{min-height:32px;font-size:16px;background:#59463f;color:#fff;border-color:#9b7666}
+#resultPanel #newBest{font-size:13px;margin:5px 0;padding:5px}
+@media(max-width:480px){#resultPanel{padding:14px}#resultPanel #resultTitle{font-size:20px}#resultPanel .result-actions button{font-size:13px}}
+</style>
 </head>
+
 <body>
 
-    <!-- BAR NAVIGASI & SWITCHER BAHASA -->
-    <div class="game-header-bar">
-        <a href="quiz.html" class="back-arcade-btn" id="btn-back">← Kembali ke Menu Kuiz</a>
-        
-        <div class="main-title-box">
-            <h2 id="main-title">Kuiz Pantas (Speed Quiz)</h2>
-        </div>
-        
-        <div class="header-right-group">
-            <div class="lang-switcher">
-                <button class="lang-btn active" onclick="changeLanguage('bm')" id="btn-bm">BM</button>
-                <button class="lang-btn" onclick="changeLanguage('en')" id="btn-en">EN</button>
-            </div>
-            <div class="score-board" id="score-display">Markah: 0 / 5</div>
-        </div>
-    </div>
+    <!-- =========================================
+         SVG ICON LIBRARY
+    ========================================== -->
 
-    <!-- UTAMA KUIZ -->
-    <div class="quiz-container" id="quiz-box">
-        
-        <!-- SKRIN MULA -->
-        <div class="start-screen" id="start-screen">
-            <h2 id="start-title">Cabaran Kuiz Pantas Sel</h2>
-            <p id="start-desc">Jawab soalan aneka pilihan berdasarkan silibus sel hidup dalam masa terpantas. Anda mempunyai 20 saat untuk setiap soalan!</p>
-            
-            <!-- TAMBAHAN BUTANG AUDIO ARAHAN UMUM DI DEPAN -->
-            <div class="audio-controls" style="margin-bottom: 20px;">
-                <button type="button" class="question-audio-btn" onclick="speakStartGuide()" id="audio-start-btn-text">
-                    🔊 Dengar Penerangan
-                </button>
-                <button type="button" class="stop-audio-btn" onclick="stopCurrentAudio()" id="stop-start-btn-text">
-                    ⏹ Berhenti
-                </button>
-            </div>
+    <svg xmlns="http://www.w3.org/2000/svg"
+         style="position:absolute;width:0;height:0;overflow:hidden"
+         aria-hidden="true">
 
-            <p id="start-highscore" style="font-weight: bold; color: #b58900; font-size: 16px;"></p>
-            <button class="action-btn" id="start-btn" onclick="startQuiz()">MULA SEKARANG</button>
-        </div>
+        <symbol id="icon-home" viewBox="0 0 24 24">
+            <path d="m3 10 9-7 9 7v10H3z"/>
+            <path d="M9 20v-7h6v7"/>
+        </symbol>
 
-        <!-- SKRIN SOALAN -->
-        <div id="game-play-area" style="display: none;">
-            <div class="quiz-info-bar">
-                <span id="question-counter">Soalan: 1 / 5</span>
-                <div class="timer-box" id="timer-text">Masa: 15s</div>
-            </div>
+        <symbol id="icon-box" viewBox="0 0 24 24">
+            <path d="m12 3 9 5v8l-9 5-9-5V8z"/>
+            <path d="m3 8 9 5 9-5M12 13v8"/>
+        </symbol>
 
-            <div class="question-header-area">
-                <div class="question-text" id="question-text"></div>
-                
-                <!-- KUMPULAN BUTANG AUDIO (HANYA BERBUNYI BILA DITEKAN) -->
-                <div class="audio-controls">
-                    <button type="button" class="question-audio-btn" onclick="speakCurrentQuestion()" id="audio-btn-text">
-                        🔊 Dengar Soalan
+        <symbol id="icon-game" viewBox="0 0 24 24">
+            <rect x="3" y="6" width="18" height="12" rx="5"/>
+            <path d="M7 12h6M10 9v6M16 11h.01M18 14h.01"/>
+        </symbol>
+
+        <symbol id="icon-trophy" viewBox="0 0 24 24">
+            <path d="M8 3h8v7a4 4 0 0 1-8 0z"/>
+            <path d="M8 5H4v3a4 4 0 0 0 4 4M16 5h4v3a4 4 0 0 1-4 4M12 14v5M7 21h10"/>
+        </symbol>
+
+        <symbol id="icon-info" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11v6M12 7h.01"/>
+        </symbol>
+
+        <symbol id="icon-help" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3M12 17h.01"/>
+        </symbol>
+
+        <symbol id="icon-user" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>
+        </symbol>
+
+        <symbol id="icon-users" viewBox="0 0 24 24">
+            <circle cx="9" cy="8" r="3"/>
+            <path d="M2 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3"/>
+            <path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5v2"/>
+        </symbol>
+
+        <symbol id="icon-menu" viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+        </symbol>
+
+        <symbol id="icon-close" viewBox="0 0 24 24">
+            <path d="m6 6 12 12M18 6 6 18"/>
+        </symbol>
+
+        <symbol id="icon-chevron" viewBox="0 0 24 24">
+            <path d="m6 9 6 6 6-6"/>
+        </symbol>
+
+        <symbol id="icon-arrow" viewBox="0 0 24 24">
+            <path d="M4 12h16m-6-6 6 6-6 6"/>
+        </symbol>
+
+        <symbol id="icon-back" viewBox="0 0 24 24">
+            <path d="M20 12H4m6-6-6 6 6 6"/>
+        </symbol>
+
+        <symbol id="icon-logout" viewBox="0 0 24 24">
+            <path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/>
+        </symbol>
+
+        <symbol id="icon-leaf" viewBox="0 0 24 24">
+            <path d="M20 3c-1 11-4 17-11 17A7 7 0 0 1 8 6z"/>
+            <path d="M3 22 15 10"/>
+        </symbol>
+
+        <symbol id="icon-cell" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="12" rx="10" ry="8"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M6 9h.01M17 15h.01"/>
+        </symbol>
+
+        <symbol id="icon-ar" viewBox="0 0 24 24">
+            <path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/>
+            <rect x="8" y="8" width="8" height="8" rx="2"/>
+        </symbol>
+
+        <symbol id="icon-sparkle" viewBox="0 0 24 24">
+            <path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+        </symbol>
+
+    </svg>
+
+    <!-- =========================================
+         HEADER / NAVBAR
+    ========================================== -->
+
+    <header class="header-container">
+
+        <div class="navbar">
+
+            <button class="menu-toggle"
+                    id="menuToggle"
+                    type="button"
+                    aria-label="Buka menu"
+                    aria-expanded="false"
+                    aria-controls="navLinks">
+
+                <svg fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round">
+                    <use id="menuIcon" href="#icon-menu"/>
+                </svg>
+
+            </button>
+
+            <a href="home.html" class="brand">
+
+                <img src="assets/biocell-logo.png"
+                     alt="BioCell-AR">
+
+                <span class="brand-name">
+                    BioCell-<span>AR</span>
+                </span>
+
+            </a>
+
+            <nav class="nav-links" id="navLinks"
+                 aria-label="Navigasi utama">
+
+                <a href="home.html"
+                   class="nav-item">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linejoin="round">
+                        <use href="#icon-home"/>
+                    </svg>
+
+                    <span data-i18n="navHome">Utama</span>
+
+                </a>
+
+                <a href="explorer.html" class="nav-item">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linejoin="round">
+                        <use href="#icon-box"/>
+                    </svg>
+
+                    <span data-i18n="navExplorer">Penjelajah 3D</span>
+
+                </a>
+
+                <a href="quiz.html" class="nav-item active" aria-current="page">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round">
+                        <use href="#icon-game"/>
+                    </svg>
+
+                    <span data-i18n="navQuiz">Kuiz</span>
+
+                </a>
+
+                <a href="leaderboard.html" class="nav-item">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round">
+                        <use href="#icon-trophy"/>
+                    </svg>
+
+                    <span data-i18n="navLeaderboard">
+                        Papan Kedudukan
+                    </span>
+
+                </a>
+
+                <a href="about.html" class="nav-item">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round">
+                        <use href="#icon-info"/>
+                    </svg>
+
+                    <span data-i18n="navAbout">Tentang Kami</span>
+
+                </a>
+
+                <a href="help.html" class="nav-item">
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round">
+                        <use href="#icon-help"/>
+                    </svg>
+
+                    <span data-i18n="navHelp">Bantuan</span>
+
+                </a>
+
+                <a href="index.html"
+                   class="nav-item mobile-exit"
+                   id="mobileExit"
+                   hidden>
+
+                    <svg fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round">
+                        <use href="#icon-back"/>
+                    </svg>
+
+                    <span data-i18n="backHome">
+                        Keluar Mod Kelas
+                    </span>
+
+                </a>
+
+            </nav>
+
+            <div class="nav-actions">
+
+                <!-- LANGUAGE SWITCHER -->
+
+                <div class="lang-switcher">
+
+                    <button class="lang-btn active"
+                            id="btn-ms"
+                            type="button"
+                            onclick="setLanguage('ms')">
+                        BM
                     </button>
-                    <button type="button" class="stop-audio-btn" onclick="stopCurrentAudio()" id="stop-btn-text">
-                        ⏹ Berhenti
+
+                    <button class="lang-btn"
+                            id="btn-en"
+                            type="button"
+                            onclick="setLanguage('en')">
+                        EN
                     </button>
+
                 </div>
+
+                <!-- CLASSROOM MODE -->
+
+                <div class="class-mode"
+                     id="classSection"
+                     hidden>
+
+                    <div class="class-badge"
+                         id="classBadge">
+
+                        <svg fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round">
+                            <use href="#icon-users"/>
+                        </svg>
+
+                        <span data-i18n="classMode">
+                            Mod Kelas
+                        </span>
+
+                    </div>
+
+                    <a href="index.html"
+                       class="exit-class"
+                       id="exitClass">
+
+                        <svg fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round">
+                            <use href="#icon-back"/>
+                        </svg>
+
+                        <span data-i18n="backHome">
+                            Keluar Mod Kelas
+                        </span>
+
+                    </a>
+
+                </div>
+
+                <!-- INDIVIDUAL MODE PROFILE -->
+
+                <div class="profile-container"
+                     id="userSection"
+                     hidden>
+
+                    <button class="profile-trigger"
+                            id="profileTrigger"
+                            type="button"
+                            aria-expanded="false"
+                            aria-controls="profileDropdown">
+
+                        <div class="avatar">
+
+                            <svg fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round">
+                                <use href="#icon-user"/>
+                            </svg>
+
+                        </div>
+
+                        <div class="profile-mini">
+
+                            <span class="profile-name"
+                                  id="displayUsername">
+                                Pelajar
+                            </span>
+
+                            <span class="profile-role"
+                                  data-i18n="student">
+                                Pelajar
+                            </span>
+
+                        </div>
+
+                        <svg class="chevron"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2">
+                            <use href="#icon-chevron"/>
+                        </svg>
+
+                    </button>
+
+                    <!-- PROFILE DROPDOWN -->
+
+                    <div class="profile-dropdown"
+                         id="profileDropdown"
+                         hidden>
+
+                        <div class="profile-dropdown-header">
+
+                            <div class="avatar avatar-large">
+
+                                <svg fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="2"
+                                     stroke-linecap="round">
+                                    <use href="#icon-user"/>
+                                </svg>
+
+                            </div>
+
+                            <p class="dropdown-name"
+                               id="dropdownFullname">
+                                Pelajar
+                            </p>
+
+                            <span class="dropdown-badge"
+                                  id="dropdownClassBadge">
+                                -
+                            </span>
+
+                        </div>
+
+                        <div class="profile-details">
+
+                            <div class="detail-row">
+
+                                <span data-i18n="studentId">
+                                    ID Pelajar
+                                </span>
+
+                                <strong id="dropdownStudentId">
+                                    -
+                                </strong>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span data-i18n="classLabel">
+                                    Kelas
+                                </span>
+
+                                <strong id="dropdownClassText">
+                                    -
+                                </strong>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span data-i18n="status">
+                                    Status
+                                </span>
+
+                                <strong class="status-active"
+                                        data-i18n="active">
+                                    Aktif
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <button class="logout-btn"
+                                type="button"
+                                id="logoutButton">
+
+                            <svg fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round">
+                                <use href="#icon-logout"/>
+                            </svg>
+
+                            <span data-i18n="logout">
+                                Log Keluar
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
             </div>
 
-            <div class="options-grid" id="options-container"></div>
         </div>
 
-        <!-- SKRIN KEPUTUSAN -->
-        <div class="result-screen" id="result-screen" style="display: none;">
-            <h2 id="result-title">Kuiz Tamat! 🎉</h2>
-            <p id="result-score-text" style="font-size: 20px; font-weight: bold; color: #0f172a;">Markah Anda: 0 / 5</p>
-            <p id="result-highscore-text" style="color: #b58900; font-weight: bold; font-size: 16px;"></p>
-            <button class="action-btn" id="restart-btn" onclick="startQuiz()">CUBA LAGI</button>
-        </div>
+    </header>
 
-    </div>
+    <!-- =========================================
+         MAIN LEARNING DASHBOARD
+    ========================================== -->
+
+<main class="game-shell">
+<a class="back" href="quiz.html" data-g="back"></a><section class="game-hero"><div><small data-g="eyebrow"></small><h1 data-g="title"></h1><p data-g="subtitle"></p></div><div class="tools"><button id="guide" data-g="guide"></button><button id="speak"></button><button id="sound"></button></div></section>
+<section class="speed-work"><div class="game-sidebar"><section class="activity-dashboard" aria-label="Activity statistics"><h2 id="performanceTitle">Prestasi Saya</h2><div class="stats"><div class="stat-placed"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h5a3 3 0 1 1 6 0h5v5a3 3 0 1 1 0 6H5v-5a3 3 0 1 1-2-6Z"/></svg></span><small data-g="question"></small><strong id="counter"></strong></div><div class="stat-score"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><small data-g="score"></small><strong id="score"></strong></div><div class="stat-best"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v5m-5 1h10"/></svg></span><small data-g="best"></small><strong id="best"></strong></div></div><div class="activity-progress"><div class="progress-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V12m7 7V7m7 12V3"/></svg><strong id="progressTitle">Kemajuan Aktiviti</strong></span><strong id="progressPercent">0%</strong></div><div class="progress-track" role="progressbar" aria-labelledby="progressTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div><div id="progressMessage" class="progress-message" aria-live="polite"></div></div></section></div><div class="speed-main">
+<section class="speed-panel" id="startPanel"><div class="speed-icon">⚡</div><h2 data-g="ready"></h2><p data-g="intro"></p><p data-g="details"></p><button class="primary" id="start" data-g="start" disabled></button></section>
+<section class="speed-panel" id="playPanel" hidden><div class="question-top"><div class="segments" id="segments"></div><svg class="clock" id="clock" viewBox="0 0 100 100" role="img"><circle cx="50" cy="50" r="40" stroke="#ead8ce"/><circle id="ring" cx="50" cy="50" r="40" stroke="#15803d" stroke-dasharray="251.33" transform="rotate(-90 50 50)" stroke-linecap="round"/><text id="seconds" x="50" y="52" font-size="28" text-anchor="middle">20</text><text id="unit" x="50" y="68" font-size="10" text-anchor="middle"></text></svg></div><h2 id="questionText"></h2><button id="readQuestion"></button><div class="options" id="options"></div><p class="notice" id="notice" aria-live="polite"></p><div class="tools" style="justify-content:center"><button id="restart" data-g="again"></button><button class="primary" id="next" hidden></button></div></section>
+<dialog id="resultPanel" aria-labelledby="resultTitle"><button id="closeResult" aria-label="Tutup / Close">×</button><div class="speed-icon result-medal" id="resultMedal">🏆</div><h2 id="resultTitle"></h2><p class="result-motivation" id="motivation"></p><div class="result-ring"><div class="result-score" id="finalScore"></div></div><p id="newBest" hidden></p><div class="result-stars" id="stars"></div><div class="result-counts" id="counts"></div><div class="result-detail"><p id="accuracy"></p><p id="resultBest"></p></div><div class="tools result-actions" style="justify-content:center"><button id="nextChallenge"></button><button class="primary" id="again" data-g="again"></button><button id="menu" data-g="menu"></button><button id="reviewBtn" data-g="review"></button></div><p id="resultSave" aria-live="polite"></p><div class="confetti" id="confetti" aria-hidden="true"></div></dialog><section class="speed-panel" id="resultSummary" hidden><h2 data-g="done"></h2><button class="primary" id="reopenResult"></button></section><section class="speed-panel" id="review" hidden></section></div></section><p class="record-note" id="recordNote"></p></main><dialog id="guideDialog"><h2 data-g="guide"></h2><ol id="rules"></ol><button id="closeGuide" data-g="close"></button></dialog>
+<footer class="footer-container">
+
+        <p data-i18n="footer">
+
+            © 2026 BioCell-AR |
+            Pembelajaran Interaktif Realiti Terimbuh (AR)
+            Sains Tingkatan 1 KSSM
+
+        </p>
+
+    </footer>
+
+    <!-- =========================================
+         SUPABASE LIBRARY
+    ========================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
-        const content = {
-            bm: {
-                title: "Kuiz Pantas (Speed Quiz)",
-                backBtn: "← Kembali ke Menu Kuiz",
-                startTitle: "Cabaran Kuiz Pantas Sel",
-                startDesc: "Jawab soalan aneka pilihan berdasarkan silibus sel hidup dalam masa terpantas. Anda mempunyai 20 saat untuk setiap soalan!",
-                startBtn: "MULA SEKARANG",
-                restartBtn: "CUBA LAGI",
-                scoreLabel: "Markah",
-                highScoreLabel: "Markah Tertinggi",
-                timeLabel: "Masa",
-                qCounter: "Soalan",
-                audioBtnText: "🔊 Dengar Soalan",
-                stopBtnText: "⏹ Berhenti",
-                audioStartBtnText: "🔊 Dengar Penerangan"
+
+        /* =========================================
+           1. SUPABASE CONFIGURATION
+        ========================================= */
+
+       const SUPABASE_URL =
+   'https://jzsbpfbeggaozvvguzwx.supabase.co';
+
+        const SUPABASE_ANON_KEY =
+           'sb_publishable_1I8UsIoz_NbyDszEY2r2QA_C8_luUgs';
+
+        const supabaseClient = window.supabase
+            ? window.supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_ANON_KEY
+            )
+            : null;
+
+        const LANGUAGE_KEY = 'biocellLanguage';
+
+        const MODE_KEY = 'biocellLearningMode';
+
+        let currentLanguage = 'ms';
+
+
+        /* =========================================
+           2. BILINGUAL TRANSLATIONS
+        ========================================= */
+
+        const translations = {
+
+            ms: {
+
+                pageTitle: 'BioCell-AR | Padanan Fungsi Sel',
+
+                navHome: 'Utama',
+                navExplorer: 'Penjelajah 3D',
+                navQuiz: 'Kuiz',
+                navLeaderboard: 'Papan Kedudukan',
+                navAbout: 'Tentang Kami',
+                navHelp: 'Bantuan',
+
+                classMode: 'Mod Kelas',
+                backHome: 'Keluar Mod Kelas',
+
+                student: 'Pelajar',
+                studentId: 'ID Pelajar',
+                classLabel: 'Kelas',
+                status: 'Status',
+                active: '● Aktif',
+                logout: 'Log Keluar',
+
+                heroBadge: 'SAINS TINGKATAN 1 KSSM • BAB 2',
+
+                heroTitle:
+                    'Selamat Datang ke Platform ' +
+                    '<span class="gradient-text">BioCell-AR</span>',
+
+                heroDesc:
+                    'Pembelajaran Sains Tingkatan 1 | ' +
+                    'Teroka, belajar dan fahami dunia sel yang menakjubkan',
+
+                moduleHeading: 'Modul Pembelajaran',
+
+                moduleSubtitle:
+                    'Pilih modul pembelajaran anda untuk bermula.',
+
+                moduleCount: '2 Modul',
+
+                module01: 'MODUL 01',
+                module02: 'MODUL 02',
+
+                animalTitle: 'Modul Sel Haiwan',
+
+                animalDesc:
+                    'Teroka struktur dan fungsi organel sel haiwan.',
+
+                plantTitle: 'Modul Sel Tumbuhan',
+
+                plantDesc:
+                    'Teroka struktur dan fungsi organel sel tumbuhan.',
+
+                feature3D: '3D Interaktif',
+                featureAR: 'Realiti Terimbuh',
+
+                explore: 'Mula Teroka',
+
+                animalAlt: 'Model sel haiwan',
+                plantAlt: 'Model sel tumbuhan',
+
+                openMenu: 'Buka menu',
+                closeMenu: 'Tutup menu',
+                profile: 'Profil pelajar',
+
+                sessionError:
+                    'Sesi tidak dapat disahkan. Sila log masuk semula.',
+
+                logoutError:
+                    'Log keluar tidak berjaya. Sila cuba lagi.',
+
+                footer:
+                    '© 2026 BioCell-AR | ' +
+                    'Pembelajaran Interaktif Realiti Terimbuh (AR) ' +
+                    'Sains Tingkatan 1 KSSM'
             },
+
             en: {
-                title: "Speed Quiz",
-                backBtn: "← Back to Quiz Menu",
-                startTitle: "Cell Speed Quiz Challenge",
-                startDesc: "Answer multiple-choice questions based on living cell science in record time. You have 20 seconds per question!",
-                startBtn: "START NOW",
-                restartBtn: "TRY AGAIN",
-                scoreLabel: "Score",
-                highScoreLabel: "High Score",
-                timeLabel: "Time",
-                qCounter: "Question",
-                audioBtnText: "🔊 Listen to Question",
-                stopBtnText: "⏹ Stop",
-                audioStartBtnText: "🔊 Listen to Guide"
+
+                pageTitle: 'BioCell-AR | Learning Dashboard',
+
+                navHome: 'Home',
+                navExplorer: '3D Explorer',
+                navQuiz: 'Quiz Game',
+                navLeaderboard: 'Leaderboard',
+                navAbout: 'About',
+                navHelp: 'Help',
+
+                classMode: 'Classroom Mode',
+                backHome: 'Exit Classroom Mode',
+
+                student: 'Student',
+                studentId: 'Student ID',
+                classLabel: 'Class',
+                status: 'Status',
+                active: '● Active',
+                logout: 'Log Out',
+
+                heroBadge: 'FORM 1 SCIENCE KSSM • CHAPTER 2',
+
+                heroTitle:
+                    'Welcome to the ' +
+                    '<span class="gradient-text">BioCell-AR</span>' +
+                    ' Platform',
+
+                heroDesc:
+                    'Form 1 Science Learning | Explore, learn ' +
+                    'and understand the amazing world of cells',
+
+                moduleHeading: 'Learning Modules',
+
+                moduleSubtitle:
+                    'Choose your learning module to get started.',
+
+                moduleCount: '2 Modules',
+
+                module01: 'MODULE 01',
+                module02: 'MODULE 02',
+
+                animalTitle: 'Animal Cell Module',
+
+                animalDesc:
+                    'Explore the structure and functions of animal cell organelles.',
+
+                plantTitle: 'Plant Cell Module',
+
+                plantDesc:
+                    'Explore the structure and functions of plant cell organelles.',
+
+                feature3D: 'Interactive 3D',
+                featureAR: 'Augmented Reality',
+
+                explore: 'Explore Now',
+
+                animalAlt: 'Animal cell model',
+                plantAlt: 'Plant cell model',
+
+                openMenu: 'Open menu',
+                closeMenu: 'Close menu',
+                profile: 'Student profile',
+
+                sessionError:
+                    'Your session could not be verified. Please log in again.',
+
+                logoutError:
+                    'Unable to log out. Please try again.',
+
+                footer:
+                    '© 2026 BioCell-AR | ' +
+                    'Interactive Web-Based Augmented Reality ' +
+                    'for Form 1 Science KSSM'
             }
         };
 
-        let currentLang = 'bm';
-        let currentQuestionIndex = 0;
-        let score = 0;
-        let timer;
-        let timeLeft = 15;
 
-        const questions = [
-            {
-                q_bm: "Apakah fungsi utama bagi Nukleus di dalam sel?",
-                q_en: "What is the primary function of the Nucleus inside a cell?",
-                options_bm: [
-                    "Mengawal segala aktiviti sel dan mengandungi bahan genetik (DNA)",
-                    "Menghasilkan tenaga melalui respirasi sel",
-                    "Menyerap tenaga cahaya untuk proses fotosintesis",
-                    "Memberikan bentuk tetap kepada sel tumbuhan"
-                ],
-                options_en: [
-                    "Controls all cell activities and contains genetic material (DNA)",
-                    "Produces energy through cellular respiration",
-                    "Absorbs light energy for photosynthesis",
-                    "Provides fixed shape to plant cells"
-                ],
-                correct: 0
-            },
-            {
-                q_bm: "Organel manakah yang hanya terdapat dalam sel tumbuhan untuk menyerap tenaga cahaya?",
-                q_en: "Which organelle is found only in plant cells to absorb light energy?",
-                options_bm: ["Vakuol", "Mitokondria", "Kloroplas", "Sitoplasma"],
-                options_en: ["Vacuole", "Mitochondria", "Chloroplast", "Cytoplasm"],
-                correct: 2
-            },
-            {
-                q_bm: "Apakah fungsi struktur Dinding Sel pada sel tumbuhan?",
-                q_en: "What is the function of the Cell Wall in plant cells?",
-                options_bm: [
-                    "Mengawal pergerakan bahan keluar masuk sel",
-                    "Memberikan sokongan, perlindungan dan bentuk tetap kepada sel",
-                    "Tempat berlakunya tindak balas kimia",
-                    "Menyimpan air dan sap sel"
-                ],
-                options_en: [
-                    "Controls movement of substances in and out",
-                    "Provides support, protection, and fixed shape to the cell",
-                    "Site where chemical reactions occur",
-                    "Stores water and cell sap"
-                ],
-                correct: 1
-            },
-            {
-                q_bm: "Apakah organel yang bertanggungjawab menghasilkan tenaga untuk tindak balas sel?",
-                q_en: "Which organelle is responsible for producing energy for cellular reactions?",
-                options_bm: ["Mitokondria", "Nukleus", "Kloroplas", "Dinding Sel"],
-                options_en: ["Mitochondria", "Nucleus", "Chloroplast", "Cell Wall"],
-                correct: 0
-            },
-            {
-                q_bm: "Apakah fungsi bagi Vakuol apabila ia dipenuhi dengan sap sel?",
-                q_en: "What is the function of the Vacuole when filled with cell sap?",
-                options_bm: [
-                    "Menghasilkan tenaga haba",
-                    "Mengandungi maklumat kromosom",
-                    "Memberikan sokongan kepada sel apabila menyegarkan sel",
-                    "Menjalankan proses respirasi"
-                ],
-                options_en: [
-                    "Produces heat energy",
-                    "Contains chromosome information",
-                    "Provides support to cells when filled with cell sap",
-                    "Carries out respiration"
-                ],
-                correct: 2
+        /* =========================================
+           3. LANGUAGE FUNCTION
+        ========================================= */
+
+        function setLanguage(lang) {
+
+            if (lang === 'bm') {
+                lang = 'ms';
             }
-        ];
 
-        function changeLanguage(lang) {
-            currentLang = lang;
-            document.getElementById('btn-bm').classList.toggle('active', lang === 'bm');
-            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-            
-            document.getElementById('main-title').innerText = content[lang].title;
-            document.getElementById('btn-back').innerText = content[lang].backBtn;
-            document.getElementById('start-title').innerText = content[lang].startTitle;
-            document.getElementById('start-desc').innerText = content[lang].startDesc;
-            document.getElementById('start-btn').innerText = content[lang].startBtn;
-            document.getElementById('restart-btn').innerText = content[lang].restartBtn;
-            document.getElementById('audio-btn-text').innerText = content[lang].audioBtnText;
-            document.getElementById('stop-btn-text').innerText = content[lang].stopBtnText;
-            document.getElementById('audio-start-btn-text').innerText = content[lang].audioStartBtnText;
-            document.getElementById('stop-start-btn-text').innerText = content[lang].stopBtnText;
-
-            updateScoreDisplay();
-            displayStartHighScore();
-            
-            // Jika kuiz sedang berjalan, muat semula soalan dalam bahasa baru
-            if (document.getElementById('game-play-area').style.display === 'block') {
-                loadQuestionContentOnly();
+            if (!translations[lang]) {
+                lang = 'ms';
             }
+
+            currentLanguage = lang;
+
+            const t = translations[lang];
+
+            document.documentElement.lang = lang;
+
+            document.title = "BioCell-AR | Speed Quiz";
+
+            localStorage.setItem(LANGUAGE_KEY, lang);
+
+            document.querySelectorAll('[data-i18n]')
+                .forEach(element => {
+
+                    const key = element.dataset.i18n;
+
+                    if (t[key] !== undefined) {
+                        element.textContent = t[key];
+                    }
+                });
+
+            document.getElementById('btn-ms')
+                .classList.toggle('active', lang === 'ms');
+
+            document.getElementById('btn-en')
+                .classList.toggle('active', lang === 'en');
+
+            document.getElementById('btn-ms')
+                .setAttribute('aria-pressed', lang === 'ms');
+
+            document.getElementById('btn-en')
+                .setAttribute('aria-pressed', lang === 'en');
+
+            document.getElementById('profileTrigger')
+                .setAttribute('aria-label', t.profile);
+
+            document.getElementById('classBadge')
+                .setAttribute('aria-label', t.classMode);
+
+            document.getElementById('exitClass')
+                .setAttribute('aria-label', t.backHome);
+
+            updateMenuLabel();
+            if (typeof renderGame === "function") { stopSpeech(); renderGame(); }
         }
 
-        function displayStartHighScore() {
-            let highScore = localStorage.getItem('biocell_speed_highscore') || 0;
-            document.getElementById('start-highscore').innerText = `${content[currentLang].highScoreLabel}: ${highScore} / ${questions.length}`;
+
+        /* =========================================
+           4. RESPONSIVE HAMBURGER MENU
+        ========================================= */
+
+        const menuToggle =
+            document.getElementById('menuToggle');
+
+        const navLinks =
+            document.getElementById('navLinks');
+
+        const menuIcon =
+            document.getElementById('menuIcon');
+
+
+        function updateMenuLabel() {
+
+            const isOpen =
+                navLinks.classList.contains('open');
+
+            menuToggle.setAttribute(
+                'aria-label',
+                isOpen
+                    ? translations[currentLanguage].closeMenu
+                    : translations[currentLanguage].openMenu
+            );
         }
 
-        function updateScoreDisplay() {
-            let highScore = localStorage.getItem('biocell_speed_highscore') || 0;
-            document.getElementById('score-display').innerHTML = `
-                ${content[currentLang].scoreLabel}: ${score} / ${questions.length} <br>
-                <small style="font-size: 11px; color: #b58900;">${content[currentLang].highScoreLabel}: ${highScore}</small>
-            `;
+
+        function setMenuOpen(isOpen) {
+
+            navLinks.classList.toggle('open', isOpen);
+
+            menuToggle.setAttribute(
+                'aria-expanded',
+                isOpen
+            );
+
+            menuIcon.setAttribute(
+                'href',
+                isOpen ? '#icon-close' : '#icon-menu'
+            );
+
+            updateMenuLabel();
         }
 
-        function startQuiz() {
-            window.speechSynthesis.cancel(); // Pastikan tiada audio saki-baki
-            currentQuestionIndex = 0;
-            score = 0;
-            document.getElementById('start-screen').style.display = 'none';
-            document.getElementById('result-screen').style.display = 'none';
-            document.getElementById('game-play-area').style.display = 'block';
-            updateScoreDisplay();
-            loadQuestion();
-        }
 
-        // Fungsi khusus tukar bahasa soalan tanpa reset timer
-        function loadQuestionContentOnly() {
-            const qData = questions[currentQuestionIndex];
-            document.getElementById('question-text').innerText = currentLang === 'bm' ? qData.q_bm : qData.q_en;
+        menuToggle.addEventListener('click', () => {
 
-            const optionsContainer = document.getElementById('options-container');
-            optionsContainer.innerHTML = '';
+            closeProfile();
 
-            let options = currentLang === 'bm' ? qData.options_bm : qData.options_en;
-            options.forEach((opt, idx) => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn';
-                btn.innerText = opt;
-                btn.onclick = () => selectAnswer(btn, idx, qData.correct);
-                optionsContainer.appendChild(btn);
+            setMenuOpen(
+                !navLinks.classList.contains('open')
+            );
+        });
+
+
+        navLinks.querySelectorAll('a')
+            .forEach(link => {
+
+                link.addEventListener('click', () => {
+                    setMenuOpen(false);
+                });
             });
+
+
+        window.addEventListener('resize', () => {
+
+            if (window.innerWidth > 1280) {
+                setMenuOpen(false);
+            }
+        });
+
+
+        /* =========================================
+           5. PROFILE DROPDOWN
+        ========================================= */
+
+        const profileTrigger =
+            document.getElementById('profileTrigger');
+
+        const profileDropdown =
+            document.getElementById('profileDropdown');
+
+        const userSection =
+            document.getElementById('userSection');
+
+
+        function closeProfile() {
+
+            profileDropdown.hidden = true;
+
+            profileTrigger.setAttribute(
+                'aria-expanded',
+                'false'
+            );
         }
 
-        function loadQuestion() {
-            clearInterval(timer);
-            window.speechSynthesis.cancel(); // Hentikan audio soalan sebelumnya
-            timeLeft = 20;
-            const timerBox = document.getElementById('timer-text');
-            timerBox.classList.remove('warning');
-            timerBox.innerText = `${content[currentLang].timeLabel}: ${timeLeft}s`;
 
-            if (currentQuestionIndex >= questions.length) {
-                endQuiz();
+        profileTrigger.addEventListener('click', () => {
+
+            setMenuOpen(false);
+
+            profileDropdown.hidden =
+                !profileDropdown.hidden;
+
+            profileTrigger.setAttribute(
+                'aria-expanded',
+                !profileDropdown.hidden
+            );
+        });
+
+
+        document.addEventListener('click', event => {
+
+            if (!userSection.contains(event.target)) {
+                closeProfile();
+            }
+
+            if (
+                !navLinks.contains(event.target) &&
+                !menuToggle.contains(event.target)
+            ) {
+                setMenuOpen(false);
+            }
+        });
+
+
+        document.addEventListener('keydown', event => {
+
+            if (event.key === 'Escape') {
+
+                if (!profileDropdown.hidden) {
+
+                    closeProfile();
+                    profileTrigger.focus();
+
+                } else if (
+                    navLinks.classList.contains('open')
+                ) {
+
+                    setMenuOpen(false);
+                    menuToggle.focus();
+                }
+            }
+        });
+
+
+        /* =========================================
+           6. CLASSROOM MODE
+        ========================================= */
+
+        function showClassroomMode() {
+            gameUser = null;
+
+            sessionStorage.setItem(MODE_KEY, 'class'); renderGame();
+
+            userSection.hidden = true;
+
+            closeProfile();
+
+            document.getElementById('classSection')
+                .hidden = false;
+
+            document.getElementById('mobileExit')
+                .hidden = false;
+        }
+
+
+        /* =========================================
+           7. INDIVIDUAL MODE
+        ========================================= */
+
+        function showIndividualMode(session) {
+            gameUser = session.user.id;
+            cloudBest=null;
+
+            sessionStorage.setItem(
+                MODE_KEY,
+                'individual'
+            );
+
+            renderGame();
+            const metadata =
+                session.user.user_metadata || {};
+
+            const displayName =
+                localStorage.getItem('biocell_username') ||
+                metadata.username ||
+                metadata.full_name ||
+                translations[currentLanguage].student;
+
+            const displayClass =
+                localStorage.getItem('biocell_class') ||
+                metadata.class ||
+                '-';
+
+            document.getElementById('displayUsername')
+                .textContent = displayName;
+
+            document.getElementById('dropdownFullname')
+                .textContent = displayName;
+
+            document.getElementById('dropdownStudentId')
+                .textContent = displayName.toUpperCase();
+
+            document.getElementById('dropdownClassBadge')
+                .textContent = displayClass;
+
+            document.getElementById('dropdownClassText')
+                .textContent = displayClass;
+
+            document.getElementById('classSection')
+                .hidden = true;
+
+            document.getElementById('mobileExit')
+                .hidden = true;
+
+            userSection.hidden = false;
+        }
+
+
+        /* =========================================
+           8. CHECK LEARNING MODE & SESSION
+        ========================================= */
+
+        async function checkUserSession() {
+
+            const params =
+                new URLSearchParams(window.location.search);
+
+            const requestedMode = params.get('mode');
+
+            const savedMode =
+                sessionStorage.getItem(MODE_KEY);
+
+            /*
+                Explicit classroom mode always takes priority.
+                Even if an old Supabase session exists,
+                the student profile will remain hidden.
+            */
+
+            if (requestedMode === 'class') {
+
+                showClassroomMode();
+
+                history.replaceState(
+                    null,
+                    '',
+                    window.location.pathname
+                );
+
                 return;
             }
 
-            document.getElementById('question-counter').innerText = `${content[currentLang].qCounter}: ${currentQuestionIndex + 1} / ${questions.length}`;
-            
-            loadQuestionContentOnly();
+            if (requestedMode === 'individual') {
 
-            // NOTA: Audio TIDAK AKAN BERBUNYI AUTOMATIK. Ia senyap sehingga murid tekan butang 🔊 sendiri.
+                sessionStorage.setItem(
+                    MODE_KEY,
+                    'individual'
+                );
 
-            timer = setInterval(() => {
-                timeLeft--;
-                timerBox.innerText = `${content[currentLang].timeLabel}: ${timeLeft}s`;
-                
-                if (timeLeft <= 5) {
-                    timerBox.classList.add('warning');
-                }
+            } else if (savedMode === 'class') {
 
-                if (timeLeft <= 0) {
-                    clearInterval(timer);
-                    handleTimeOut();
-                }
-            }, 1000);
-        }
-
-        // FUNGSI UTILITY PEMILIHAN SUARA YANG KONSISTEN (DIKEMAS KINI SUPAYA SENTIBAS KELUAR SUARA PEREMPUAN BM)
-        function playSpeech(textToSpeak) {
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(textToSpeak);
-            
-            utterance.lang = (currentLang === 'en') ? 'en-US' : 'ms-MY';
-            if (currentLang === 'en') {
-                utterance.rate = 0.70; 
-            } else {
-                utterance.rate = 1.0;  
+                showClassroomMode();
+                return;
             }
-            utterance.pitch = 1.0;
 
-            // Fungsi untuk pastikan suara dipilih betul
-            const setVoiceAndSpeak = () => {
-                const voices = window.speechSynthesis.getVoices();
-                if (currentLang === 'bm') {
-                    const malayVoice = voices.find(v => v.lang.toLowerCase().includes('ms') || v.lang.toLowerCase().includes('id') || v.name.toLowerCase().includes('malay'));
-                    if (malayVoice) utterance.voice = malayVoice;
-                } else {
-                    const engVoice = voices.find(v => v.lang.toLowerCase().includes('en'));
-                    if (engVoice) utterance.voice = engVoice;
+            const requiresLogin =
+                requestedMode === 'individual' ||
+                savedMode === 'individual';
+
+            try {
+
+                if (!supabaseClient) {
+                    throw new Error('Supabase unavailable');
                 }
-                window.speechSynthesis.speak(utterance);
-            };
 
-            if (window.speechSynthesis.getVoices().length > 0) {
-                setVoiceAndSpeak();
-            } else {
-                window.speechSynthesis.onvoiceschanged = setVoiceAndSpeak;
-                // Fallback sekiranya event lambat dipanggil
-                setTimeout(() => {
-                    if (!window.speechSynthesis.speaking && window.speechSynthesis.getVoices().length > 0) {
-                        setVoiceAndSpeak();
+                const { data, error } =
+                    await supabaseClient.auth.getSession();
+
+                if (error) {
+                    throw error;
+                }
+
+                const session = data.session;
+
+                if (session) {
+
+                    showIndividualMode(session);
+
+                    if (requestedMode === 'individual') {
+
+                        history.replaceState(
+                            null,
+                            '',
+                            window.location.pathname
+                        );
                     }
-                }, 100);
-            }
-        }
 
-        // FUNGSI SEBUTAN AUDIO UNTUK SKRIN MULA
-        function speakStartGuide() {
-            const textToSpeak = document.getElementById('start-desc').innerText;
-            playSpeech(textToSpeak);
-        }
+                } else if (requiresLogin) {
 
-        // FUNGSI SEBUTAN AUDIO SOALAN
-        function speakCurrentQuestion() {
-            const questionText = document.getElementById('question-text').innerText;
-            playSpeech(questionText);
-        }
+                    window.location.replace('login.html');
 
-        // FUNGSI BERHENTI AUDIO
-        function stopCurrentAudio() {
-            window.speechSynthesis.cancel();
-        }
+                } else {
 
-        function selectAnswer(buttonElement, selectedIndex, correctIndex) {
-            clearInterval(timer);
-            window.speechSynthesis.cancel(); // Hentikan audio jika jawab
-            const buttons = document.querySelectorAll('.option-btn');
-
-            buttons.forEach((btn, idx) => {
-                btn.disabled = true;
-                if (idx === correctIndex) {
-                    btn.classList.add('correct');
-                } else if (idx === selectedIndex && idx !== correctIndex) {
-                    btn.classList.add('wrong');
+                    showClassroomMode();
                 }
-            });
 
-            if (selectedIndex === correctIndex) {
-                score++;
-            }
+            } catch (error) {
 
-            updateScoreDisplay();
+                console.error(
+                    'Session verification error:',
+                    error
+                );
 
-            setTimeout(() => {
-                currentQuestionIndex++;
-                loadQuestion();
-            }, 1300);
-        }
+                if (requiresLogin) {
 
-        function handleTimeOut() {
-            window.speechSynthesis.cancel();
-            const buttons = document.querySelectorAll('.option-btn');
-            const qData = questions[currentQuestionIndex];
+                    alert(
+                        translations[currentLanguage]
+                            .sessionError
+                    );
 
-            buttons.forEach((btn, idx) => {
-                btn.disabled = true;
-                if (idx === qData.correct) {
-                    btn.classList.add('correct');
+                    window.location.replace('login.html');
+
+                } else {
+
+                    showClassroomMode();
                 }
-            });
-
-            setTimeout(() => {
-                currentQuestionIndex++;
-                loadQuestion();
-            }, 1300);
-        }
-
-        function endQuiz() {
-            clearInterval(timer);
-            window.speechSynthesis.cancel();
-            document.getElementById('game-play-area').style.display = 'none';
-            document.getElementById('result-screen').style.display = 'block';
-
-            document.getElementById('result-score-text').innerText = `${content[currentLang].scoreLabel}: ${score} / ${questions.length}`;
-
-            let highScoreKey = 'biocell_speed_highscore';
-            let highScore = parseInt(localStorage.getItem(highScoreKey)) || 0;
-            if (score > highScore) {
-                localStorage.setItem(highScoreKey, score);
-                highScore = score;
-            }
-
-            document.getElementById('result-highscore-text').innerText = `${content[currentLocales || currentLang].highScoreLabel || 'High Score'}: ${highScore} / ${questions.length}`;
-
-            localStorage.setItem('biocell_speed_score', score);
-
-            if (score >= 3) {
-                confetti({
-                    particleCount: 130,
-                    spread: 90,
-                    origin: { y: 0.6 }
-                });
             }
         }
 
-        displayStartHighScore();
-        updateScoreDisplay();
+
+        /* =========================================
+           9. EXIT CLASSROOM MODE
+        ========================================= */
+
+        function exitClassroomMode() {
+
+            sessionStorage.removeItem(MODE_KEY);
+        }
+
+
+        document.getElementById('exitClass')
+            .addEventListener(
+                'click',
+                exitClassroomMode
+            );
+
+        document.getElementById('mobileExit')
+            .addEventListener(
+                'click',
+                exitClassroomMode
+            );
+
+
+        /* =========================================
+           10. LOGOUT FUNCTION
+        ========================================= */
+
+        async function handleLogout() {
+
+            const logoutButton =
+                document.getElementById('logoutButton');
+
+            logoutButton.disabled = true;
+
+            try {
+
+                if (!supabaseClient) {
+                    throw new Error('Supabase unavailable');
+                }
+
+                const { error } =
+                    await supabaseClient.auth.signOut();
+
+                if (error) {
+                    throw error;
+                }
+
+
+                localStorage.removeItem('biocell_username');
+
+                localStorage.removeItem('biocell_class');
+
+                sessionStorage.removeItem(MODE_KEY);
+
+                window.location.replace('index.html');
+
+            } catch (error) {
+
+                console.error('Logout error:', error);
+
+                alert(
+                    translations[currentLanguage].logoutError
+                );
+
+                logoutButton.disabled = false;
+            }
+        }
+
+
+        document.getElementById('logoutButton')
+            .addEventListener('click', handleLogout);
+
+
+        /* =========================================
+           11. INITIALISE DASHBOARD
+        ========================================= */
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            async () => {
+
+                const savedLanguage =
+                    localStorage.getItem(LANGUAGE_KEY) || 'ms';
+
+                setLanguage(savedLanguage);
+
+                await checkUserSession();
+                await loadCloudBest();
+                ready=true; renderGame();
+            }
+        );
+
+
+
+const bank=[{"cat": "function", "q": ["Struktur sel manakah yang mempunyai fungsi berikut: Mengawal keseluruhan aktiviti sel dan mengandungi maklumat genetik.", "Which cell structure has the following function: Controls all cell activities and contains genetic information."], "opts": [["Nukleus", "Nucleus"], ["Mitokondria", "Mitochondria"], ["Sitoplasma", "Cytoplasm"], ["Kloroplas", "Chloroplast"]], "ex": ["Nukleus: Mengawal keseluruhan aktiviti sel dan mengandungi maklumat genetik.", "Nucleus: Controls all cell activities and contains genetic information."]}, {"cat": "function", "q": ["Struktur sel manakah yang mempunyai fungsi berikut: Menghasilkan tenaga untuk tindak balas.", "Which cell structure has the following function: Produces energy for reactions."], "opts": [["Mitokondria", "Mitochondria"], ["Membran sel", "Cell membrane"], ["Dinding sel", "Cell wall"], ["Vakuol", "Vacuole"]], "ex": ["Mitokondria: Menghasilkan tenaga untuk tindak balas.", "Mitochondria: Produces energy for reactions."]}, {"cat": "function", "q": ["Struktur sel manakah yang mempunyai fungsi berikut: Mengawal pergerakan bahan ke dalam dan ke luar sel.", "Which cell structure has the following function: Controls the flow of materials in and out of the cell."], "opts": [["Membran sel", "Cell membrane"], ["Sitoplasma", "Cytoplasm"], ["Kloroplas", "Chloroplast"], ["Nukleus", "Nucleus"]], "ex": ["Membran sel: Mengawal pergerakan bahan ke dalam dan ke luar sel.", "Cell membrane: Controls the flow of materials in and out of the cell."]}, {"cat": "function", "q": ["Struktur sel manakah yang mempunyai fungsi berikut: Bertindak sebagai medium tindak balas kimia berlaku.", "Which cell structure has the following function: Acts as a medium where chemical reactions occur."], "opts": [["Sitoplasma", "Cytoplasm"], ["Dinding sel", "Cell wall"], ["Vakuol", "Vacuole"], ["Mitokondria", "Mitochondria"]], "ex": ["Sitoplasma: Bertindak sebagai medium tindak balas kimia berlaku.", "Cytoplasm: Acts as a medium where chemical reactions occur."]}, {"cat": "function", "q": ["Struktur sel manakah yang mempunyai fungsi berikut: Memberikan sokongan, perlindungan dan bentuk yang tetap kepada sel.", "Which cell structure has the following function: Provides support, protection and fixed shape to the cell."], "opts": [["Dinding sel", "Cell wall"], ["Kloroplas", "Chloroplast"], ["Nukleus", "Nucleus"], ["Membran sel", "Cell membrane"]], "ex": ["Dinding sel: Memberikan sokongan, perlindungan dan bentuk yang tetap kepada sel.", "Cell wall: Provides support, protection and fixed shape to the cell."]}, {"cat": "function", "q": ["Struktur sel manakah yang mempunyai fungsi berikut: Menyerap tenaga cahaya untuk proses fotosintesis.", "Which cell structure has the following function: Absorbs light energy for photosynthesis."], "opts": [["Kloroplas", "Chloroplast"], ["Vakuol", "Vacuole"], ["Mitokondria", "Mitochondria"], ["Sitoplasma", "Cytoplasm"]], "ex": ["Kloroplas: Menyerap tenaga cahaya untuk proses fotosintesis.", "Chloroplast: Absorbs light energy for photosynthesis."]}, {"cat": "function", "q": ["Struktur sel manakah yang mempunyai fungsi berikut: Memberikan sokongan kepada sel apabila dipenuhi sap sel.", "Which cell structure has the following function: Provides support to cells when filled with cell sap."], "opts": [["Vakuol", "Vacuole"], ["Nukleus", "Nucleus"], ["Membran sel", "Cell membrane"], ["Dinding sel", "Cell wall"]], "ex": ["Vakuol: Memberikan sokongan kepada sel apabila dipenuhi sap sel.", "Vacuole: Provides support to cells when filled with cell sap."]}, {"cat": "similar", "q": ["Antara struktur berikut, yang manakah terdapat dalam kedua-dua sel haiwan dan sel tumbuhan?", "Which of these structures is found in both animal and plant cells?"], "opts": [["Nukleus", "Nucleus"], ["Dinding sel", "Cell wall"], ["Kloroplas", "Chloroplast"], ["Vakuol besar", "Large vacuole"]], "ex": ["Nukleus terdapat dalam kedua-dua jenis sel.", "Nucleus is found in both cell types."]}, {"cat": "similar", "q": ["Antara struktur berikut, yang manakah terdapat dalam kedua-dua sel haiwan dan sel tumbuhan?", "Which of these structures is found in both animal and plant cells?"], "opts": [["Mitokondria", "Mitochondria"], ["Dinding sel", "Cell wall"], ["Kloroplas", "Chloroplast"], ["Vakuol besar", "Large vacuole"]], "ex": ["Mitokondria terdapat dalam kedua-dua jenis sel.", "Mitochondria is found in both cell types."]}, {"cat": "similar", "q": ["Antara struktur berikut, yang manakah terdapat dalam kedua-dua sel haiwan dan sel tumbuhan?", "Which of these structures is found in both animal and plant cells?"], "opts": [["Membran sel", "Cell membrane"], ["Dinding sel", "Cell wall"], ["Kloroplas", "Chloroplast"], ["Vakuol besar", "Large vacuole"]], "ex": ["Membran sel terdapat dalam kedua-dua jenis sel.", "Cell membrane is found in both cell types."]}, {"cat": "similar", "q": ["Antara struktur berikut, yang manakah terdapat dalam kedua-dua sel haiwan dan sel tumbuhan?", "Which of these structures is found in both animal and plant cells?"], "opts": [["Sitoplasma", "Cytoplasm"], ["Dinding sel", "Cell wall"], ["Kloroplas", "Chloroplast"], ["Vakuol besar", "Large vacuole"]], "ex": ["Sitoplasma terdapat dalam kedua-dua jenis sel.", "Cytoplasm is found in both cell types."]}, {"cat": "different", "q": ["Struktur manakah merupakan ciri sel tumbuhan tetapi bukan ciri tipikal sel haiwan?", "Which structure is characteristic of plant cells but not typical animal cells?"], "opts": [["Dinding sel", "Cell wall"], ["Nukleus", "Nucleus"], ["Mitokondria", "Mitochondria"], ["Membran sel", "Cell membrane"]], "ex": ["Dinding sel terdapat dalam sel tumbuhan, bukan sel haiwan.", "Cell wall is found in plant cells, not animal cells."]}, {"cat": "different", "q": ["Struktur manakah merupakan ciri sel tumbuhan tetapi bukan ciri tipikal sel haiwan?", "Which structure is characteristic of plant cells but not typical animal cells?"], "opts": [["Kloroplas", "Chloroplast"], ["Nukleus", "Nucleus"], ["Mitokondria", "Mitochondria"], ["Membran sel", "Cell membrane"]], "ex": ["Kloroplas terdapat dalam sel tumbuhan, bukan sel haiwan.", "Chloroplast is found in plant cells, not animal cells."]}, {"cat": "different", "q": ["Struktur manakah merupakan ciri sel tumbuhan tetapi bukan ciri tipikal sel haiwan?", "Which structure is characteristic of plant cells but not typical animal cells?"], "opts": [["Vakuol besar", "Large vacuole"], ["Nukleus", "Nucleus"], ["Mitokondria", "Mitochondria"], ["Membran sel", "Cell membrane"]], "ex": ["Sel tumbuhan mempunyai vakuol besar; sesetengah sel haiwan mempunyai vakuol kecil.", "Plant cells have a large vacuole; some animal cells have small vacuoles."]}, {"cat": "different", "q": ["Apakah perbezaan bentuk sel haiwan dan sel tumbuhan?", "How do animal and plant cells differ in shape?"], "opts": [["Sel tumbuhan mempunyai bentuk tetap, sel haiwan tidak.", "Plant cells have a fixed shape, animal cells do not."], ["Sel haiwan mempunyai bentuk tetap, sel tumbuhan tidak.", "Animal cells have a fixed shape, plant cells do not."], ["Kedua-duanya mempunyai bentuk tetap.", "Both have a fixed shape."], ["Kedua-duanya tidak mempunyai bentuk tetap.", "Neither has a fixed shape."]], "ex": ["Dinding sel memberikan bentuk tetap kepada sel tumbuhan.", "The cell wall provides a fixed shape to plant cells."]}];
+let previousBest=null,newBest=false;
+let cloudBest=null,saveState="",elapsedMs=0,questionStarted=0,roundOwner=null;
+let gameUser=null,classBest=null,round=[],idx=0,answers=[],phase='start',deadline=0,timer=null,advance=null,speaking=false,utterance=null,ready=false,lastRound=[];
+const $g=id=>document.getElementById(id),L=()=>currentLanguage==='en'?1:0;
+const copy={back:['← Kembali ke Menu Kuiz','← Back to Quiz Menu'],eyebrow:['KUIZ PANTAS · CABARAN 03','SPEED QUIZ · CHALLENGE 03'],title:['Cabaran Minda Pantas','Cell Speed Challenge'],subtitle:['Uji pengetahuan anda tentang sel haiwan dan sel tumbuhan sebelum masa tamat!','Test your knowledge of animal and plant cells before time runs out!'],guide:['Cara Bermain','How to Play'],question:['Soalan','Question'],score:['Markah','Score'],best:['Markah Terbaik','Best Score'],ready:['Bersedia untuk cabaran?','Ready for the challenge?'],intro:['Gabungan soalan sel haiwan dan sel tumbuhan.','A mix of animal and plant cell questions.'],details:['5 soalan rawak · 20 saat setiap soalan · 5 markah maksimum','5 random questions · 20 seconds each · 5 maximum points'],start:['⚡ Mula Cabaran','⚡ Start Challenge'],again:['Main Semula','Play Again'],done:['Syabas! Cabaran Selesai!','Well done! Challenge Complete!'],review:['Semak Jawapan','Review Answers'],menu:['Menu Kuiz','Quiz Menu'],close:['Tutup','Close'],listen:['🔊 Dengar Panduan','🔊 Listen to Guide'],stop:['■ Hentikan Audio','■ Stop Audio'],read:['🔊 Dengar Soalan','🔊 Listen to Question'],pick:['Pilih satu jawapan yang betul sebelum masa tamat.','Choose one correct answer before time runs out.'],correct:['Tepat sekali! +1 markah','Correct! +1 point'],wrong:['Jawapan kurang tepat.','Not quite right.'],timeout:['Masa tamat!','Time is up!'],next:['Soalan Seterusnya','Next Question'],finish:['Lihat Keputusan','View Results'],confirm:['Mulakan cabaran baharu? Kemajuan semasa akan dipadam.','Start a new challenge? Current progress will be lost.'],rules:[['Tekan Mula Cabaran apabila bersedia.','Jawab lima soalan rawak. Anda mempunyai 20 saat bagi setiap soalan.','Pilih satu jawapan. Jawapan dikunci selepas dipilih.','Baca penerangan dan teruskan ke soalan seterusnya.','Semak semua jawapan selepas tamat.'],['Select Start Challenge when ready.','Answer five random questions. You have 20 seconds for each question.','Choose one answer. Your answer is locked after selection.','Read the explanation and continue to the next question.','Review all answers after finishing.']]};
+const t=k=>copy[k][L()];const soundKey='biocellSoundEnabled';let soundOn=['true','on','1'].includes(localStorage.getItem(soundKey));
+function effect(f){if(soundOn)new Audio('sounds/'+f+'.mp3').play().catch(()=>{});}
+function speechButtons(){$g('speak').textContent=speaking?t('stop'):t('listen');$g('readQuestion').textContent=speaking?t('stop'):t('read');}
+function stopSpeech(){speaking=false;utterance=null;window.speechSynthesis?.cancel();speechButtons();}
+function speak(text){if(speaking){stopSpeech();return;}if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);utterance=u;u.lang=L()?'en-US':'ms-MY';u.rate=L()?.70:.95;const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(L()?'en':'ms'));u.voice=voices.find(v=>/natural|neural|premium/i.test(v.name))||voices[0]||null;u.onend=u.onerror=()=>{if(utterance===u){speaking=false;utterance=null;speechButtons();}};speaking=true;speechButtons();speechSynthesis.speak(u);}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function bestKey(){return gameUser?'biocell_speed_best_'+gameUser:null;}function best(){return sessionStorage.getItem(MODE_KEY)==='class'?classBest:gameUser?cloudBest:null;}
+async function loadCloudBest(){
+ if(!gameUser||sessionStorage.getItem(MODE_KEY)!=='individual')return;
+ try{const {data,error}=await supabaseClient.from('quiz_attempts').select('score').eq('user_id',gameUser).eq('quiz_type','speed').eq('cell_type','mixed').order('score',{ascending:false}).limit(1);if(error)throw error;cloudBest=data.length?data[0].score:null;}catch(e){console.error(e);saveState='loadError';}
+}
+async function saveAttempt(p,seconds,owner){
+ if(!owner||sessionStorage.getItem(MODE_KEY)!=='individual'||owner!==gameUser)return;
+ saveState='saving';renderGame();
+ try{const {data,error:authError}=await supabaseClient.auth.getSession();if(authError||data.session?.user.id!==owner||sessionStorage.getItem(MODE_KEY)!=='individual')throw new Error('Session changed');
+ const {error}=await supabaseClient.from('quiz_attempts').insert({user_id:owner,quiz_type:'speed',cell_type:'mixed',score:p,max_score:5,time_taken:seconds});if(error)throw error;cloudBest=Math.max(cloudBest??0,p);newBest=previousBest!==null&&p>previousBest;saveState='saved';
+ }catch(e){console.error('Speed save error',e);saveState='error';}renderGame();
+}
+function points(){return answers.filter(a=>a===0).length;}
+function clearTimers(){clearInterval(timer);clearTimeout(advance);timer=advance=null;}
+function renderGame(){document.querySelectorAll('[data-g]').forEach(el=>el.textContent=t(el.dataset.g));document.title='BioCell-AR | '+t('title');speechButtons();$g('sound').textContent=(L()?'Sound: ':'Bunyi: ')+(soundOn?'ON':'OFF');$g('sound').setAttribute('aria-pressed',String(soundOn));$g('start').disabled=!ready;$g('again').disabled=saveState==='saving';$g('counter').textContent=(phase==='start'?0:phase==='result'?5:idx+1)+'/5';$g('score').textContent=points()+'/5';$g('best').textContent=(best()??'—')+'/5';$g('startPanel').hidden=phase!=='start';$g('playPanel').hidden=phase!=='play';$g('resultSummary').hidden=phase!=='result';$g('recordNote').textContent=sessionStorage.getItem(MODE_KEY)==='class'?(L()?'Class mode: best score for this page session only.':'Mod Kelas: markah terbaik untuk sesi halaman ini sahaja.'):(L()?({saving:'Saving your score…',saved:'Your score has been saved successfully.',error:'Score could not be saved. Please check your connection.',loadError:'Best score could not be loaded.'}[saveState]||'Individual scores are stored in your account.') : ({saving:'Markah sedang disimpan…',saved:'Markah anda berjaya disimpan.',error:'Markah gagal disimpan. Sila semak sambungan internet.',loadError:'Markah terbaik gagal dimuatkan.'}[saveState]||'Markah individu disimpan dalam akaun anda.'));$g('rules').replaceChildren(...t('rules').map(x=>{const li=document.createElement('li');li.textContent=x;return li;}));const n=answers.length,pct=n*20;
+$g('performanceTitle').textContent=L()?'My Performance':'Prestasi Saya';
+$g('progressTitle').textContent=L()?'Activity Progress':'Kemajuan Aktiviti';
+$g('progressPercent').textContent=pct+'%';
+$g('progress').style.width=pct+'%';
+$g('progress').parentElement.setAttribute('aria-valuenow',pct);
+$g('progressMessage').textContent=L()?n+' of 5 questions completed.':n+' daripada 5 soalan selesai.';
+$g('nextChallenge').textContent=L()?'Next Challenge: Cell Structure Hunt →':'Cabaran Seterusnya: Jejak Struktur Sel →';
+$g('reopenResult').textContent=L()?'View Results':'Lihat Keputusan';
+$g('resultSave').textContent=$g('recordNote').textContent;
+for(const id of ['nextChallenge','menu','again'])$g(id).disabled=saveState==='saving';
+if(phase==='play')renderQuestion();if(phase==='result')renderResult();}
+function startGame(){if(!ready||saveState==='saving')return;if($g('resultPanel').open)$g('resultPanel').close();previousBest=best();newBest=false;elapsedMs=0;saveState="";roundOwner=sessionStorage.getItem(MODE_KEY)==='individual'?gameUser:null;clearTimers();stopSpeech();let chosen;for(let tries=0;tries<20;tries++){chosen=['function','similar','different'].map(c=>shuffle(bank.filter(q=>q.cat===c))[0]);chosen=shuffle([...chosen,...shuffle(bank.filter(q=>!chosen.includes(q))).slice(0,2)]);if(chosen.some(q=>!lastRound.includes(q)))break;}lastRound=chosen;round=chosen.map(q=>({...q,order:shuffle([0,1,2,3])}));idx=0;answers=[];phase='play';$g('review').hidden=true;loadQuestion();}
+function loadQuestion(){clearTimers();stopSpeech();questionStarted=Date.now();deadline=questionStarted+20000;renderGame();tick();timer=setInterval(tick,100);}
+function tick(){if(phase!=='play'||answers.length>idx)return;const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));$g('seconds').textContent=left;$g('unit').textContent=L()?'SEC':'SAAT';$g('ring').style.strokeDashoffset=251.33*(1-left/20);$g('ring').style.stroke=left<=5?'#dc2626':left<=10?'#b95738':'#994326';$g('clock').classList.toggle('urgent',left<=5&&left>0);$g('clock').setAttribute('aria-label',left+' '+(L()?'seconds remaining':'saat berbaki'));if(left===0)answer(-1);}
+function renderQuestion(){const q=round[idx],locked=answers.length>idx,a=answers[idx];$g('questionText').textContent=q.q[L()];$g('unit').textContent=L()?'SEC':'SAAT';$g('segments').replaceChildren(...round.map((_,i)=>{const el=document.createElement('i');el.className=i<answers.length?(answers[i]===0?'good':answers[i]===-1?'timeout':'bad'):i===idx?'current':'';el.textContent=({good:'✓',bad:'×',timeout:'◷',current:'•'})[el.className]||'';el.setAttribute('aria-label',(L()?'Question ':'Soalan ')+(i+1)+': '+(({good:L()?'Correct':'Betul',bad:L()?'Incorrect':'Salah',timeout:L()?'Timed out':'Masa tamat',current:L()?'Current':'Semasa'})[el.className]||(L()?'Pending':'Belum dijawab')));return el;}));$g('options').replaceChildren(...q.order.map((v,i)=>{const b=document.createElement('button'),letter=document.createElement('b'),label=document.createElement('span');letter.textContent='ABCD'[i];label.textContent=q.opts[v][L()];b.append(letter,label);b.disabled=locked;if(locked&&v===0)b.classList.add('good');else if(locked&&v===a)b.classList.add('bad');if(locked&&(v===0||v===a)){const status=document.createElement('span');status.className='answer-status';status.textContent=v===0?'✓':'×';status.setAttribute('aria-label',v===0?(L()?'Correct':'Betul'):(L()?'Incorrect':'Salah'));b.append(status);}b.onclick=()=>answer(v);return b;}));$g('notice').className='notice'+(locked?(a===0?' good':' bad'):'');$g('notice').textContent=locked?t(a===0?'correct':a===-1?'timeout':'wrong')+' '+q.ex[L()]:t('pick');$g('next').hidden=!locked;$g('next').textContent=t(idx===4?'finish':'next');}
+function qFeedback(){return (L()?'Well done! ':'Tepat sekali! ')+round[idx].ex[L()];}
+function answer(v){if(phase!=='play'||answers.length>idx)return;if(v!==-1&&Date.now()>=deadline)v=-1;elapsedMs+=v===-1?20000:Math.min(20000,Math.max(0,Date.now()-questionStarted));clearTimers();stopSpeech();answers.push(v);$g('clock').classList.remove('urgent');effect(v===0?'correct':'wrong');renderGame();if(v===0){const n=$g('notice'),pop=document.createElement('span');pop.className='score-pop';pop.textContent=L()?'+1 point':'+1 markah';n.textContent=qFeedback();n.prepend(pop);}advance=setTimeout(nextQuestion,6000);}
+function nextQuestion(){if(phase!=='play'||answers.length<=idx)return;clearTimers();if(idx<4){idx++;loadQuestion();const panel=$g('playPanel');panel.classList.remove('question-enter');void panel.offsetWidth;panel.classList.add('question-enter');}else finish();}
+function finish(){if(phase!=='play'||answers.length!==5)return;clearTimers();stopSpeech();phase='result';const p=points();if(sessionStorage.getItem(MODE_KEY)==='class'){newBest=previousBest!==null&&p>previousBest;classBest=Math.max(classBest??0,p);}else if(roundOwner)void saveAttempt(p,Math.round(elapsedMs/1000),roundOwner);renderGame();$g('resultPanel').showModal();if(p===5){effect('success');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<30;i++){const el=document.createElement('i');el.style.left=Math.random()*100+'%';el.style.background=['#b95738','#ffd0b5','#15803d','#2563eb'][i%4];el.style.animationDelay=Math.random()*.4+'s';$g('confetti').append(el);}setTimeout(()=>$g('confetti').replaceChildren(),2500);}}}
+function renderResult(){const p=points(),timeouts=answers.filter(a=>a===-1).length;$g('finalScore').textContent=p+' / 5';$g('finalScore').parentElement.style.setProperty('--score-pct',p*20+'%');$g('newBest').hidden=!newBest;$g('newBest').textContent=L()?'★ New personal best!':'★ Rekod terbaik baharu!';const titles=L()?['Keep trying!','Keep trying!','Well done! Keep practising!','Good job! Keep it up!','Excellent! Almost perfect!','Amazing! Cell Champion!']:['Jangan putus asa! Cuba lagi!','Jangan putus asa! Cuba lagi!','Syabas! Teruskan berlatih!','Bagus! Teruskan usaha!','Cemerlang! Hampir sempurna!','Hebat! Anda Jaguh Sel!'];$g('resultTitle').textContent=titles[p];$g('resultMedal').textContent=p===5?'🏆':p===4?'🌟':p===3?'👏':p===2?'💪':'🌱';$g('motivation').textContent=L()?'Challenge completed. Review your answers to keep learning.':'Cabaran selesai. Semak jawapan untuk terus belajar.';$g('stars').replaceChildren(...Array.from({length:5},(_,i)=>{const star=document.createElement('span');star.textContent=i<p?'★':'☆';if(i>=p)star.className='empty';return star;}));$g('stars').setAttribute('aria-label',p+(L()?' of 5 stars':' daripada 5 bintang'));$g('counts').replaceChildren(...[[p,L()?'Correct':'Betul','✓'],[5-p-timeouts,L()?'Incorrect':'Salah','×'],[timeouts,L()?'Timed out':'Masa tamat','◷']].map(([value,label,icon])=>{const box=document.createElement('div'),num=document.createElement('strong');num.textContent=value;box.append(num,icon+' '+label);return box;}));$g('accuracy').textContent=(L()?'Accuracy: ':'Ketepatan: ')+p*20+'%';$g('resultBest').textContent=(L()?'Best score: ':'Markah terbaik: ')+(best()??'—')+' / 5';$g('review').replaceChildren(...round.map((q,i)=>{const box=document.createElement('article');box.className='review-item';const h=document.createElement('strong');h.textContent=(i+1)+'. '+q.q[L()];box.append(h);for(const text of [(L()?'Your answer: ':'Jawapan anda: ')+(answers[i]===-1?t('timeout'):q.opts[answers[i]][L()]),(L()?'Correct answer: ':'Jawapan betul: ')+q.opts[0][L()],q.ex[L()]]){const p=document.createElement('p');p.textContent=text;box.append(p);}return box;}));}
+$g('guide').onclick=()=>$g('guideDialog').showModal();$g('closeGuide').onclick=()=>$g('guideDialog').close();$g('speak').onclick=()=>speak(t('rules').join(' '));$g('readQuestion').onclick=()=>speak(round[idx].q[L()]+' '+round[idx].order.map((v,i)=>'ABCD'[i]+'. '+round[idx].opts[v][L()]).join('. '));$g('sound').onclick=()=>{soundOn=!soundOn;localStorage.setItem(soundKey,String(soundOn));renderGame();};$g('start').onclick=startGame;$g('again').onclick=startGame;$g('restart').onclick=()=>{if(confirm(t('confirm')))startGame();};$g('next').onclick=nextQuestion;$g('reviewBtn').onclick=()=>{$g('resultPanel').close();$g('review').hidden=false;$g('review').scrollIntoView({block:'start'});};
+$g('closeResult').onclick=()=>$g('resultPanel').close();
+$g('reopenResult').onclick=()=>$g('resultPanel').showModal();
+function leaveSpeed(url){if(saveState==='saving')return;if(phase==='play'&&!confirm(t('confirm')))return;location.href=url;}
+$g('menu').onclick=()=>leaveSpeed('quiz.html');$g('nextChallenge').onclick=()=>leaveSpeed('quiz-hotspot.html');
+document.querySelector('.game-shell .back').addEventListener('click',e=>{e.preventDefault();leaveSpeed('quiz.html');});
+window.addEventListener('beforeunload',e=>{if(phase==='play'||saveState==='saving'){e.preventDefault();e.returnValue='';}});window.addEventListener('pagehide',()=>{clearTimers();stopSpeech();});renderGame();
+
     </script>
+
+    <!-- ORIGINAL LANDSCAPE PROMPT -->
+
     <script src="landscape-prompt.js"></script>
+
 </body>
 </html>
