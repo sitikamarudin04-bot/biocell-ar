@@ -2611,8 +2611,6 @@ button.hotspot::after {
 
                     <model-viewer
                         id="cell-model"
-                        src="assets/animal_cell.glb"
-                        ios-src="assets/animal_cell.usdz"
                         ar
                         ar-modes="webxr scene-viewer quick-look"
                         camera-controls
@@ -3857,16 +3855,11 @@ button.hotspot::after {
 
                 document.body.dataset.cell = mode;
 
+                const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
                 const newSource =
                     mode === 'plant'
                         ? 'assets/plant_cell.glb'
-                        : 'assets/animal_cell.glb';
-
-                if (mode === 'animal') {
-                    modelViewer.setAttribute('ios-src', 'assets/animal_cell.usdz');
-                } else {
-                    modelViewer.removeAttribute('ios-src');
-                }
+                        : (isAppleMobile ? 'assets/animal_cell_ios.glb' : 'assets/animal_cell.glb');
 
                 if (modelViewer.getAttribute('src') !== newSource) {
 
