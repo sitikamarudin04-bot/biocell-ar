@@ -2612,6 +2612,7 @@ button.hotspot::after {
                     <model-viewer
                         id="cell-model"
                         src="assets/animal_cell.glb"
+                        ios-src="assets/animal_cell.usdz"
                         ar
                         ar-modes="webxr scene-viewer quick-look"
                         camera-controls
@@ -3860,6 +3861,12 @@ button.hotspot::after {
                     mode === 'plant'
                         ? 'assets/plant_cell.glb'
                         : 'assets/animal_cell.glb';
+
+                if (mode === 'animal') {
+                    modelViewer.setAttribute('ios-src', 'assets/animal_cell.usdz');
+                } else {
+                    modelViewer.removeAttribute('ios-src');
+                }
 
                 if (modelViewer.getAttribute('src') !== newSource) {
 
