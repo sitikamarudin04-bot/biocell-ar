@@ -1860,8 +1860,10 @@ body {
         const supabaseClient = window.supabase
             ? window.supabase.createClient(
                 SUPABASE_URL,
-                SUPABASE_ANON_KEY
-              )
+                SUPABASE_ANON_KEY,
+                { auth: { persistSession: false, autoRefreshToken: false,
+                    detectSessionInUrl: false, storageKey: 'biocell-registration-only' } }
+            )
             : null;
 
         /* FORM ELEMENTS */
@@ -2017,7 +2019,7 @@ body {
                     'Pendaftaran tidak berjaya. Sila cuba lagi.',
 
                 success:
-                    'Pendaftaran berjaya! Anda akan dibawa terus ke halaman Utama...'
+                    'Pendaftaran berjaya! Anda akan dibawa ke halaman Log Masuk...'
 
             },
 
@@ -2131,7 +2133,7 @@ body {
                     'Registration was unsuccessful. Please try again.',
 
                 success:
-                    'Registration successful! Taking you directly to Home...'
+                    'Registration successful! Taking you to Log In...'
 
             }
 
@@ -2577,7 +2579,7 @@ body {
         /* =====================================
            REGISTRATION WITH SUPABASE
 
-           Automatic sign-in after signup when Confirm Email is disabled.
+           Registration uses a separate, non-persistent session.
            Existing accounts and profile records are not modified.
         ====================================== */
 
@@ -2713,20 +2715,20 @@ body {
                         throw new Error('Missing student profile.');
                     }
 
-                    localStorage.setItem('biocell_username', profile.username);
-                    localStorage.setItem('biocell_class', profile.class);
-                    showMessage('success', 'success');
-                    setTimeout(() => {
-                        window.location.href = 'home.html?mode=individual';
-                    }, 650);
-                } catch (_) {
-                    // The account exists. Do not delete or create it a second time.
+                    // Pass only the editable username to the next page in this tab.
                     try {
-                        await supabaseClient.auth.signOut({ scope: 'local' });
-                    } catch (_) {}
-                    localStorage.removeItem('biocell_username');
-                    localStorage.removeItem('biocell_class');
+                        sessionStorage.setItem('biocell_new_username', profile.username);
+                    } catch (_) { /* Manual entry remains available. */ }
+                    registerForm.reset();
+                    updatePasswordStrength();
+                    checkPasswordMatch();
+                    showMessage('success', 'success');
+                    setTimeout(() => window.location.replace('login.html'), 950);
+                } catch (_) {
                     showMessage('error', 'profileError');
+                } finally {
+                    // Revoke only the temporary signup session, not other devices.
+                    try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (_) {}
                 }
 
             } catch (error) {

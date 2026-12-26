@@ -2674,6 +2674,16 @@
                 }
 
                 setLanguage(savedLanguage);
+                // One-time prefill after registration, never store the password.
+                try {
+                    const name = sessionStorage.getItem('biocell_new_username');
+                    sessionStorage.removeItem('biocell_new_username');
+                    if (name) {
+                        usernameInput.value = name;
+                        passwordInput.value = '';
+                        passwordInput.focus();
+                    }
+                } catch (_) { /* Manual login still works. */ }
 
             }
         );
