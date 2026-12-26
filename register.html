@@ -1588,7 +1588,7 @@ body {
                                        aria-describedby="email-hint" required>
                             </div>
                             <div class="password-hint" id="email-hint">
-                                Gunakan e-mel DELIMa, e-mel sendiri atau e-mel ibu bapa/penjaga yang aktif dengan kebenaran mereka.
+                                Gunakan e-mel DELIMa, sendiri atau ibu bapa/penjaga dengan kebenaran mereka. Pastikan alamat tepat untuk pemulihan kata laluan.
                             </div>
                         </div>
 
@@ -1936,10 +1936,10 @@ body {
 
                 'label-class': 'Kelas',
                 'label-email': 'Alamat E-mel',
-                'email-hint': 'Gunakan e-mel DELIMa, e-mel sendiri atau e-mel ibu bapa/penjaga yang aktif dengan kebenaran mereka.',
+                'email-hint': 'Gunakan e-mel DELIMa, sendiri atau ibu bapa/penjaga dengan kebenaran mereka. Pastikan alamat tepat untuk pemulihan kata laluan.',
                 emailPlaceholder: 'Cth: nama@email.com',
                 invalidEmail: 'Sila masukkan alamat e-mel sebenar yang sah.',
-                confirmRequired: 'Semak tetapan pengesahan e-mel bersama pentadbir sebelum meneruskan.',
+                confirmRequired: 'Pendaftaran belum dapat log masuk automatik. Sila cuba log masuk atau hubungi pentadbir.',
                 checkInbox: 'Semak peti masuk atau spam e-mel anda untuk pautan pengesahan. Selepas disahkan, log masuk menggunakan e-mel anda.',
 
                 'label-password': 'Kata Laluan',
@@ -2004,7 +2004,8 @@ body {
                     'Alamat e-mel ini mungkin telah didaftarkan. Sila log masuk atau gunakan fungsi Lupa Kata Laluan.',
 
                 invalidUsername:
-                    'Nama pengguna tidak sah. Sila cuba nama pengguna lain.',
+                    'Nama pengguna tidak sah atau telah digunakan. Sila cuba nama pengguna lain.',
+                usernameOrProfileError: 'Nama pengguna mungkin telah digunakan atau profil gagal disediakan. Cuba nama pengguna lain. Jika masih gagal, hubungi pentadbir.',
 
                 connectionError:
                     'Sambungan ke sistem gagal. Sila semak internet dan cuba lagi.',
@@ -2016,7 +2017,7 @@ body {
                     'Pendaftaran tidak berjaya. Sila cuba lagi.',
 
                 success:
-                    'Pendaftaran berjaya! Anda akan dibawa ke halaman log masuk...'
+                    'Pendaftaran berjaya! Anda akan dibawa terus ke halaman Utama...'
 
             },
 
@@ -2052,10 +2053,10 @@ body {
 
                 'label-class': 'Class',
                 'label-email': 'Email Address',
-                'email-hint': 'Use an active DELIMa or personal email, or a parent/guardian email with their permission.',
+                'email-hint': 'Use an active DELIMa, personal or parent/guardian email with permission. Make sure it is correct for password recovery.',
                 emailPlaceholder: 'E.g. name@email.com',
                 invalidEmail: 'Please enter a valid real email address.',
-                confirmRequired: 'Please check the email confirmation settings with your administrator before continuing.',
+                confirmRequired: 'Automatic sign-in is unavailable. Please try logging in or contact your administrator.',
                 checkInbox: 'Check your inbox or spam folder for the confirmation link. After confirmation, log in using your email.',
 
                 'label-password': 'Password',
@@ -2117,7 +2118,8 @@ body {
                     'This email may already be registered. Please log in or use Forgot Password.',
 
                 invalidUsername:
-                    'Invalid username. Please try another username.',
+                    'Username is invalid or already taken. Please try another username.',
+                usernameOrProfileError: 'The username may already be taken or profile creation failed. Try another username. If the issue persists, contact the administrator.',
 
                 connectionError:
                     'Unable to connect. Please check your internet connection and try again.',
@@ -2129,7 +2131,7 @@ body {
                     'Registration was unsuccessful. Please try again.',
 
                 success:
-                    'Registration successful! Redirecting you to the login page...'
+                    'Registration successful! Taking you directly to Home...'
 
             }
 
@@ -2535,6 +2537,14 @@ body {
 
             const code = error.code || '';
 
+            if (message.includes('biocell_username_taken')) {
+                return 'invalidUsername';
+            }
+
+            if (message.includes('database error saving new user')) {
+                return 'usernameOrProfileError';
+            }
+
             if (
                 code === 'user_already_exists' ||
                 code === 'email_exists' ||
@@ -2567,8 +2577,7 @@ body {
         /* =====================================
            REGISTRATION WITH SUPABASE
 
-           DRAFT: requires updated login profile completion and
-           enabled email confirmation before deployment.
+           Automatic sign-in after signup when Confirm Email is disabled.
            Existing accounts and profile records are not modified.
         ====================================== */
 
@@ -2608,6 +2617,11 @@ body {
 
             }
 
+            if (username.includes('@') || username.length > 120) {
+                showMessage('error', 'invalidUsername');
+                return;
+            }
+
             if (!document.getElementById('email').validity.valid ||
                 email.endsWith('@biocellar.student')) {
                 showMessage('error', 'invalidEmail');
@@ -2645,7 +2659,7 @@ body {
             setLoading(true);
 
             try {
-                // Profile information is completed only after verified sign-in.
+                // Supabase creates the account and its authenticated session.
                 const { data, error } = await supabaseClient.auth.signUp({
                     email,
                     password,
@@ -2661,20 +2675,59 @@ body {
 
                 if (error) throw error;
 
-                // Fail safely if email confirmation has not been enabled.
-                if (data.session) {
-                    await supabaseClient.auth.signOut({ scope: 'local' });
+                // If confirmation remains enabled, preserve the original email flow.
+                if (!data.session || !data.user) {
                     registrationComplete = true;
-                    showMessage('error', 'confirmRequired');
+                    showMessage('success', 'checkInbox');
+                    registerForm.reset();
+                    updatePasswordStrength();
+                    checkPasswordMatch();
                     return;
                 }
 
-                // A generic response avoids revealing whether an email exists.
+                // Use the authenticated UID. Read the profile created by the
+                // existing trigger; insert only when it is genuinely missing.
                 registrationComplete = true;
-                showMessage('success', 'checkInbox');
-                registerForm.reset();
-                updatePasswordStrength();
-                checkPasswordMatch();
+                try {
+                    const getProfile = () => supabaseClient
+                        .from('profiles')
+                        .select('username, class')
+                        .eq('id', data.user.id)
+                        .maybeSingle();
+
+                    let { data: profile, error: profileError } = await getProfile();
+                    if (profileError) throw profileError;
+
+                    if (!profile) {
+                        const { error: insertError } = await supabaseClient
+                            .from('profiles')
+                            .insert({ id: data.user.id, username, class: studentClass });
+
+                        if (insertError && insertError.code !== '23505') throw insertError;
+                        const result = await getProfile();
+                        if (result.error) throw result.error;
+                        profile = result.data;
+                    }
+
+                    if (!profile?.username || !profile?.class) {
+                        throw new Error('Missing student profile.');
+                    }
+
+                    localStorage.setItem('biocell_username', profile.username);
+                    localStorage.setItem('biocell_class', profile.class);
+                    showMessage('success', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'home.html?mode=individual';
+                    }, 650);
+                } catch (_) {
+                    // The account exists. Do not delete or create it a second time.
+                    try {
+                        await supabaseClient.auth.signOut({ scope: 'local' });
+                    } catch (_) {}
+                    localStorage.removeItem('biocell_username');
+                    localStorage.removeItem('biocell_class');
+                    showMessage('error', 'profileError');
+                }
 
             } catch (error) {
 

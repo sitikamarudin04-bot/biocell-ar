@@ -1561,7 +1561,7 @@
                             <label for="username">
 
                                 <span id="username-label">
-                                    E-mel / Nama Pengguna
+                                    Nama Pengguna / E-mel
                                 </span>
 
                                 <span class="required"
@@ -1591,7 +1591,7 @@
                                     id="username"
                                     name="username"
                                     aria-describedby="identifier-hint"
-                                    placeholder="Cth: nama@email.com atau sitinur04"
+                                    placeholder="Cth: sitinur04"
                                     autocomplete="username"
                                     autocapitalize="none"
                                     spellcheck="false"
@@ -1600,7 +1600,7 @@
 
                             </div>
                             <p class="login-identifier-hint" id="identifier-hint">
-                                Akaun baharu: gunakan e-mel. Akaun lama: gunakan nama pengguna atau ID pelajar.
+                                Gunakan nama pengguna atau ID pelajar anda. E-mel juga boleh digunakan.
                             </p>
 
                         </div>
@@ -1869,12 +1869,12 @@
                     'Log masuk ke akaun pelajar anda untuk meneruskan pembelajaran interaktif bersama BioCell-AR.',
 
                 'username-label':
-                    'E-mel / Nama Pengguna',
+                    'Nama Pengguna / E-mel',
 
                 'password-label':
                     'Kata Laluan',
 
-                'identifier-hint': 'Akaun baharu: gunakan e-mel. Akaun lama: gunakan nama pengguna atau ID pelajar.',
+                'identifier-hint': 'Gunakan nama pengguna atau ID pelajar anda. E-mel juga boleh digunakan.',
                 'forgot-password-link': 'Lupa Kata Laluan?',
                 profileSetupError: 'Profil akaun belum dapat disediakan. Sila cuba lagi atau hubungi guru/pentadbir.',
 
@@ -1888,7 +1888,7 @@
                     'BioCell-AR • Sistem Pembelajaran Sains Tingkatan 1',
 
                 usernamePlaceholder:
-                    'Cth: nama@email.com atau sitinur04',
+                    'Cth: sitinur04',
 
                 passwordPlaceholder:
                     'Masukkan kata laluan',
@@ -1967,12 +1967,12 @@
                     'Log in to your student account to continue your interactive learning journey with BioCell-AR.',
 
                 'username-label':
-                    'Email / Username',
+                    'Username / Email',
 
                 'password-label':
                     'Password',
 
-                'identifier-hint': 'New accounts: use your email. Existing accounts: use your username or student ID.',
+                'identifier-hint': 'Use your username or student ID. You may also use your email.',
                 'forgot-password-link': 'Forgot Password?',
                 profileSetupError: 'Your account profile could not be prepared. Please try again or contact your teacher/administrator.',
 
@@ -1986,7 +1986,7 @@
                     'BioCell-AR • Form 1 Science Learning System',
 
                 usernamePlaceholder:
-                    'E.g. name@email.com or sitinur04',
+                    'E.g. sitinur04',
 
                 passwordPlaceholder:
                     'Enter your password',
@@ -2340,6 +2340,9 @@
             if (code === 'biocell_profile_setup') {
                 return 'profileSetupError';
             }
+            if (code === 'biocell_login_unavailable') {
+                return 'serviceUnavailable';
+            }
 
 
             if (
@@ -2486,7 +2489,8 @@
                 }
 
 
-                /* Real email for new accounts; original conversion for legacy accounts. */
+                /* Preserve the original login for legacy accounts, with
+                   a private server lookup for accounts using real email. */
                 const isEmailLogin = username.includes('@');
                 const email = isEmailLogin
                     ? username.toLowerCase()
@@ -2496,10 +2500,46 @@
                 let signedIn = false;
 
                 try {
-                    const { data, error } = await supabaseClient.auth.signInWithPassword({
+                    let { data, error } = await supabaseClient.auth.signInWithPassword({
                         email,
                         password
                     });
+
+                    // Old accounts still use their original sign-in directly.
+                    // For other usernames only, resolve the email on Vercel,
+                    // never in the browser or through a public database query.
+                    const invalidLegacy = error &&
+                        (error.code === 'invalid_credentials' ||
+                         String(error.message || '').toLowerCase().includes('invalid login credentials'));
+
+                    if (!isEmailLogin && invalidLegacy) {
+                        const response = await fetch('/api/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username, password }),
+                            cache: 'no-store'
+                        });
+
+                        if (!response.ok) {
+                            throw Object.assign(new Error('Login failed.'), {
+                                code: response.status === 401 ? 'invalid_credentials' :
+                                      response.status === 429 ? 'over_request_rate_limit' :
+                                      'biocell_login_unavailable',
+                                status: response.status
+                            });
+                        }
+
+                        const tokens = await response.json();
+                        if (!tokens.access_token || !tokens.refresh_token) {
+                            throw Object.assign(new Error('Login failed.'), {
+                                code: 'biocell_login_unavailable'
+                            });
+                        }
+                        ({ data, error } = await supabaseClient.auth.setSession({
+                            access_token: tokens.access_token,
+                            refresh_token: tokens.refresh_token
+                        }));
+                    }
 
                     if (error) throw error;
                     if (!data?.user || !data?.session) {
