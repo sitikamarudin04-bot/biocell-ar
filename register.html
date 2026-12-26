@@ -1264,7 +1264,8 @@ body {
 
 
     </style>
-    
+<link rel="stylesheet" href="powered-by-meta.css">
+
 </head>
 
 <body>
@@ -1298,7 +1299,7 @@ body {
                 </div>
 
                 <div class="brand-badge" id="brand-badge">
-                    ✨ PLATFORM PEMBELAJARAN AR KSSM
+                    SAINS TINGKATAN 1 KSSM · BAB 2
                 </div>
 
                 <h1 class="brand-title" id="brand-title">
@@ -1363,28 +1364,33 @@ body {
                              aria-hidden="true">
 
                             <path d="M6 7h12c2 0 3 2 4 6
-                                     s-1 6-4 4l-3-3H9l-3 3
-                                     c-3 2-5 0-4-4s2-6 4-6z"/>
+                                    s-1 6-4 4l-3-3H9l-3 3
+                                    c-3 2-5 0-4-4s2-6 4-6z"/>
 
                             <path d="M7 10v4M5 12h4"/>
                             <path d="M16 11h.01M19 13h.01"/>
 
                         </svg>
 
-                        <span id="feature-game">
+                                                <span id="feature-game">
                             Gamifikasi
                         </span>
 
-                    </div>
+                    </div> <!-- feature-pill -->
 
-                </div>
+                </div> <!-- brand-features -->
 
+            </div> <!-- brand-content -->
+
+            <div class="powered-by-meta">
+                <span>Powered by</span>
+                <img src="assets/meta-logo.jpg" alt="META">
             </div>
 
         </section>
 
         <!-- =====================================
-             RIGHT REGISTRATION PANEL
+        RIGHT REGISTRATION PANEL
         ====================================== -->
 
         <section class="form-panel">
@@ -1394,12 +1400,12 @@ body {
                 <a href="index.html" class="back-home">
 
                     <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         aria-hidden="true">
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true">
 
                         <path d="M20 12H4"/>
                         <path d="m11 5-7 7 7 7"/>
@@ -1562,6 +1568,28 @@ body {
 
                             </div>
 
+                        </div>
+
+                        <!-- EMAIL ADDRESS -->
+                        <div class="input-group">
+                            <label for="email">
+                                <span id="label-email">Alamat E-mel</span>
+                                <span class="required-mark">*</span>
+                            </label>
+                            <div class="input-container">
+                                <svg class="input-icon" viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor" stroke-width="1.8"
+                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                    <path d="m3 6 9 7 9-7"/>
+                                </svg>
+                                <input type="email" id="email" placeholder="Cth: nama@email.com"
+                                       autocomplete="email" autocapitalize="none" spellcheck="false"
+                                       aria-describedby="email-hint" required>
+                            </div>
+                            <div class="password-hint" id="email-hint">
+                                Gunakan e-mel DELIMa, e-mel sendiri atau e-mel ibu bapa/penjaga yang aktif dengan kebenaran mereka.
+                            </div>
                         </div>
 
                         <!-- PASSWORD -->
@@ -1803,7 +1831,7 @@ body {
             <footer class="form-footer">
 
                 <span id="footer-text">
-                    BioCell-AR • Platform Pembelajaran Sains Tingkatan 1
+                    BioCell-AR • Sistem Pembelajaran Sains Tingkatan 1
                 </span>
 
             </footer>
@@ -1880,7 +1908,7 @@ body {
                 pageTitle: 'Daftar Akaun | BioCell-AR',
 
                 'brand-badge':
-                    '✨ PLATFORM PEMBELAJARAN AR KSSM',
+                    'SAINS TINGKATAN 1 KSSM · BAB 2',
 
                 'brand-title':
                     'Teroka. Belajar. Temui.',
@@ -1907,6 +1935,12 @@ body {
                     'Nama Pengguna / ID Pelajar',
 
                 'label-class': 'Kelas',
+                'label-email': 'Alamat E-mel',
+                'email-hint': 'Gunakan e-mel DELIMa, e-mel sendiri atau e-mel ibu bapa/penjaga yang aktif dengan kebenaran mereka.',
+                emailPlaceholder: 'Cth: nama@email.com',
+                invalidEmail: 'Sila masukkan alamat e-mel sebenar yang sah.',
+                confirmRequired: 'Semak tetapan pengesahan e-mel bersama pentadbir sebelum meneruskan.',
+                checkInbox: 'Semak peti masuk atau spam e-mel anda untuk pautan pengesahan. Selepas disahkan, log masuk menggunakan e-mel anda.',
 
                 'label-password': 'Kata Laluan',
 
@@ -1925,7 +1959,7 @@ body {
                     'Log Masuk di sini',
 
                 'footer-text':
-                    'BioCell-AR • Platform Pembelajaran Sains Tingkatan 1',
+                    'BioCell-AR • Sistem Pembelajaran Sains Tingkatan 1',
 
                 usernamePlaceholder: 'Cth: Ahmad',
 
@@ -1967,7 +2001,7 @@ body {
                     'Kata laluan mestilah sekurang-kurangnya 6 aksara.',
 
                 duplicate:
-                    'Nama pengguna ini sudah digunakan. Sila pilih nama pengguna lain.',
+                    'Alamat e-mel ini mungkin telah didaftarkan. Sila log masuk atau gunakan fungsi Lupa Kata Laluan.',
 
                 invalidUsername:
                     'Nama pengguna tidak sah. Sila cuba nama pengguna lain.',
@@ -1991,7 +2025,7 @@ body {
                 pageTitle: 'Register Account | BioCell-AR',
 
                 'brand-badge':
-                    '✨ KSSM AR LEARNING PLATFORM',
+                    'FORM 1 SCIENCE KSSM · CHAPTER 2',
 
                 'brand-title':
                     'Explore. Learn. Discover.',
@@ -2017,6 +2051,12 @@ body {
                     'Username / Student ID',
 
                 'label-class': 'Class',
+                'label-email': 'Email Address',
+                'email-hint': 'Use an active DELIMa or personal email, or a parent/guardian email with their permission.',
+                emailPlaceholder: 'E.g. name@email.com',
+                invalidEmail: 'Please enter a valid real email address.',
+                confirmRequired: 'Please check the email confirmation settings with your administrator before continuing.',
+                checkInbox: 'Check your inbox or spam folder for the confirmation link. After confirmation, log in using your email.',
 
                 'label-password': 'Password',
 
@@ -2033,7 +2073,7 @@ body {
                 'login-link-text': 'Login here',
 
                 'footer-text':
-                    'BioCell-AR • Form 1 Science Learning Platform',
+                    'BioCell-AR • Form 1 Science Learning System',
 
                 usernamePlaceholder: 'E.g. Ahmad',
 
@@ -2074,7 +2114,7 @@ body {
                     'Your password must contain at least 6 characters.',
 
                 duplicate:
-                    'This username is already taken. Please choose another username.',
+                    'This email may already be registered. Please log in or use Forgot Password.',
 
                 invalidUsername:
                     'Invalid username. Please try another username.',
@@ -2136,6 +2176,8 @@ body {
 
             document.getElementById('studentClass').placeholder =
                 t.classPlaceholder;
+
+            document.getElementById('email').placeholder = t.emailPlaceholder;
 
             passwordInput.placeholder =
                 t.passwordPlaceholder;
@@ -2507,7 +2549,7 @@ body {
                 message.includes('invalid email') ||
                 message.includes('email address')
             ) {
-                return 'invalidUsername';
+                return 'invalidEmail';
             }
 
             if (
@@ -2525,8 +2567,9 @@ body {
         /* =====================================
            REGISTRATION WITH SUPABASE
 
-           Original username-to-email method
-           and profiles table retained.
+           DRAFT: requires updated login profile completion and
+           enabled email confirmation before deployment.
+           Existing accounts and profile records are not modified.
         ====================================== */
 
         registerForm.addEventListener('submit', async (e) => {
@@ -2545,6 +2588,7 @@ body {
             const studentClass =
                 document.getElementById('studentClass').value.trim();
 
+            const email = document.getElementById('email').value.trim().toLowerCase();
             const password = passwordInput.value;
 
             const confirmPassword = confirmInput.value;
@@ -2554,6 +2598,7 @@ body {
             if (
                 !username ||
                 !studentClass ||
+                !email ||
                 !password ||
                 !confirmPassword
             ) {
@@ -2561,6 +2606,12 @@ body {
                 showMessage('error', 'emptyFields');
                 return;
 
+            }
+
+            if (!document.getElementById('email').validity.valid ||
+                email.endsWith('@biocellar.student')) {
+                showMessage('error', 'invalidEmail');
+                return;
             }
 
             if (password.length < 6) {
@@ -2591,92 +2642,39 @@ body {
 
             }
 
-            /* ORIGINAL USERNAME CONVERSION */
-
-            const cleanUsernameForEmail =
-                username.toLowerCase().replace(/\s+/g, '');
-
-            const fakeEmail =
-                cleanUsernameForEmail + '@biocellar.student';
-
             setLoading(true);
 
             try {
-
-                /* 1. REGISTER ACCOUNT */
-
-                const { data, error } =
-                    await supabaseClient.auth.signUp({
-
-                        email: fakeEmail,
-                        password: password
-
-                    });
+                // Profile information is completed only after verified sign-in.
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        emailRedirectTo: 'https://biocell-ar.vercel.app/login.html',
+                        data: {
+                            username,
+                            class: studentClass,
+                            biocell_registration: 'email-v1'
+                        }
+                    }
+                });
 
                 if (error) throw error;
 
-                if (!data.user) {
-                    throw new Error('No user returned.');
-                }
-
-                /* CHECK POSSIBLE DUPLICATE ACCOUNT */
-
-                if (
-                    Array.isArray(data.user.identities) &&
-                    data.user.identities.length === 0
-                ) {
-
-                    showMessage('error', 'duplicate');
-                    return;
-
-                }
-
-                /* 2. SAVE STUDENT PROFILE */
-
-                const { error: profileError } =
-                    await supabaseClient
-                        .from('profiles')
-                        .insert([{
-
-                            id: data.user.id,
-                            username: username,
-                            class: studentClass
-
-                        }]);
-
-                if (profileError) {
-
-                    console.error(
-                        'Profile error:',
-                        profileError.message
-                    );
-
+                // Fail safely if email confirmation has not been enabled.
+                if (data.session) {
+                    await supabaseClient.auth.signOut({ scope: 'local' });
                     registrationComplete = true;
-
-                    showMessage('error', 'profileError');
-
+                    showMessage('error', 'confirmRequired');
                     return;
-
                 }
 
-                /* 3. SUCCESS MESSAGE */
-
+                // A generic response avoids revealing whether an email exists.
                 registrationComplete = true;
-
-                showMessage('success', 'success');
-
+                showMessage('success', 'checkInbox');
                 registerForm.reset();
-
                 updatePasswordStrength();
                 checkPasswordMatch();
-
-                /* 4. REDIRECT TO LOGIN */
-
-                setTimeout(() => {
-
-                    window.location.href = 'login.html';
-
-                }, 1800);
 
             } catch (error) {
 

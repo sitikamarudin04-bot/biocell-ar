@@ -1227,7 +1227,33 @@
 
         }
 
+        /* Account recovery link and login identifier guidance */
+        .login-identifier-hint {
+            margin-top: 6px;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #64748b;
+        }
+
+        .forgot-password-row {
+            display: flex;
+            justify-content: flex-end;
+            margin: -2px 0 12px;
+        }
+
+        .forgot-password-row a {
+            color: #0369a1;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .forgot-password-row a:hover {
+            text-decoration: underline;
+        }
+
     </style>
+
+    <link rel="stylesheet" href="powered-by-meta.css">
 
 </head>
 
@@ -1276,10 +1302,8 @@
 
                 <div class="brand-badge">
 
-                    <span aria-hidden="true">✨</span>
-
                     <span id="brand-badge-text">
-                        PLATFORM PEMBELAJARAN AR KSSM
+                        SAINS TINGKATAN 1 KSSM · BAB 2
                     </span>
 
                 </div>
@@ -1381,6 +1405,11 @@
 
                 </div>
 
+            </div>
+
+            <div class="powered-by-meta">
+                <span>Powered by</span>
+                <img src="assets/meta-logo.jpg" alt="META">
             </div>
 
         </section>
@@ -1532,7 +1561,7 @@
                             <label for="username">
 
                                 <span id="username-label">
-                                    Nama Pengguna / ID Pelajar
+                                    E-mel / Nama Pengguna
                                 </span>
 
                                 <span class="required"
@@ -1561,7 +1590,8 @@
                                     type="text"
                                     id="username"
                                     name="username"
-                                    placeholder="Cth: sitinur04"
+                                    aria-describedby="identifier-hint"
+                                    placeholder="Cth: nama@email.com atau sitinur04"
                                     autocomplete="username"
                                     autocapitalize="none"
                                     spellcheck="false"
@@ -1569,6 +1599,9 @@
                                 >
 
                             </div>
+                            <p class="login-identifier-hint" id="identifier-hint">
+                                Akaun baharu: gunakan e-mel. Akaun lama: gunakan nama pengguna atau ID pelajar.
+                            </p>
 
                         </div>
 
@@ -1656,6 +1689,10 @@
                         </div>
 
 
+                        <div class="forgot-password-row">
+                            <a href="forgot-password.html" id="forgot-password-link">Lupa Kata Laluan?</a>
+                        </div>
+
                         <!-- LOGIN BUTTON -->
 
                         <button type="submit"
@@ -1715,8 +1752,7 @@
             <footer class="form-footer"
                     id="footer-text">
 
-                BioCell-AR • Platform Pembelajaran
-                Sains Tingkatan 1
+                BioCell-AR • Sistem Pembelajaran Sains Tingkatan 1
 
             </footer>
 
@@ -1806,7 +1842,7 @@
                     'BioCell-AR - Log Masuk',
 
                 'brand-badge-text':
-                    'PLATFORM PEMBELAJARAN AR KSSM',
+                    'SAINS TINGKATAN 1 KSSM · BAB 2',
 
                 'brand-title':
                     'Teroka. Belajar. Temui.',
@@ -1833,10 +1869,14 @@
                     'Log masuk ke akaun pelajar anda untuk meneruskan pembelajaran interaktif bersama BioCell-AR.',
 
                 'username-label':
-                    'Nama Pengguna / ID Pelajar',
+                    'E-mel / Nama Pengguna',
 
                 'password-label':
                     'Kata Laluan',
+
+                'identifier-hint': 'Akaun baharu: gunakan e-mel. Akaun lama: gunakan nama pengguna atau ID pelajar.',
+                'forgot-password-link': 'Lupa Kata Laluan?',
+                profileSetupError: 'Profil akaun belum dapat disediakan. Sila cuba lagi atau hubungi guru/pentadbir.',
 
                 'register-text':
                     'Belum ada akaun?',
@@ -1845,10 +1885,10 @@
                     'Daftar di sini',
 
                 'footer-text':
-                    'BioCell-AR • Platform Pembelajaran Sains Tingkatan 1',
+                    'BioCell-AR • Sistem Pembelajaran Sains Tingkatan 1',
 
                 usernamePlaceholder:
-                    'Cth: sitinur04',
+                    'Cth: nama@email.com atau sitinur04',
 
                 passwordPlaceholder:
                     'Masukkan kata laluan',
@@ -1869,16 +1909,16 @@
                     'Pilihan bahasa',
 
                 usernameRequired:
-                    'Sila masukkan nama pengguna atau ID pelajar.',
+                    'Sila masukkan e-mel atau nama pengguna.',
 
                 passwordRequired:
                     'Sila masukkan kata laluan.',
 
                 invalidCredentials:
-                    'Nama pengguna atau kata laluan tidak tepat. Sila cuba lagi.',
+                    'E-mel, nama pengguna atau kata laluan tidak tepat. Sila cuba lagi.',
 
                 emailNotConfirmed:
-                    'Akaun anda belum disahkan. Sila hubungi guru atau pentadbir sistem.',
+                    'Akaun anda belum disahkan. Semak pautan pengesahan dalam e-mel anda atau hubungi pentadbir.',
 
                 networkError:
                     'Sambungan internet bermasalah. Sila semak sambungan anda dan cuba lagi.',
@@ -1900,7 +1940,7 @@
                     'BioCell-AR - Login',
 
                 'brand-badge-text':
-                    'KSSM AR LEARNING PLATFORM',
+                    'FORM 1 SCIENCE KSSM · CHAPTER 2',
 
                 'brand-title':
                     'Explore. Learn. Discover.',
@@ -1927,10 +1967,14 @@
                     'Log in to your student account to continue your interactive learning journey with BioCell-AR.',
 
                 'username-label':
-                    'Username / Student ID',
+                    'Email / Username',
 
                 'password-label':
                     'Password',
+
+                'identifier-hint': 'New accounts: use your email. Existing accounts: use your username or student ID.',
+                'forgot-password-link': 'Forgot Password?',
+                profileSetupError: 'Your account profile could not be prepared. Please try again or contact your teacher/administrator.',
 
                 'register-text':
                     "Don't have an account?",
@@ -1939,10 +1983,10 @@
                     'Register here',
 
                 'footer-text':
-                    'BioCell-AR • Form 1 Science Learning Platform',
+                    'BioCell-AR • Form 1 Science Learning System',
 
                 usernamePlaceholder:
-                    'E.g. sitinur04',
+                    'E.g. name@email.com or sitinur04',
 
                 passwordPlaceholder:
                     'Enter your password',
@@ -1963,16 +2007,16 @@
                     'Language selection',
 
                 usernameRequired:
-                    'Please enter your username or student ID.',
+                    'Please enter your email or username.',
 
                 passwordRequired:
                     'Please enter your password.',
 
                 invalidCredentials:
-                    'Incorrect username or password. Please try again.',
+                    'Incorrect email, username or password. Please try again.',
 
                 emailNotConfirmed:
-                    'Your account has not been verified. Please contact your teacher or system administrator.',
+                    'Your account has not been verified. Check your confirmation email or contact your administrator.',
 
                 networkError:
                     'There is an internet connection problem. Please check your connection and try again.',
@@ -2041,6 +2085,8 @@
                 'login-title',
                 'login-subtitle',
                 'username-label',
+                'identifier-hint',
+                'forgot-password-link',
                 'password-label',
                 'register-text',
                 'register-link-text',
@@ -2291,6 +2337,10 @@
                 error?.code || ''
             ).toLowerCase();
 
+            if (code === 'biocell_profile_setup') {
+                return 'profileSetupError';
+            }
+
 
             if (
                 code === 'invalid_credentials' ||
@@ -2436,91 +2486,96 @@
                 }
 
 
-                /* ORIGINAL USERNAME TO EMAIL FORMAT */
-
-                const cleanUsernameForEmail =
-                    username
-                        .toLowerCase()
-                        .replace(/\s+/g, '');
-
-                const fakeEmail =
-                    cleanUsernameForEmail +
-                    '@biocellar.student';
-
+                /* Real email for new accounts; original conversion for legacy accounts. */
+                const isEmailLogin = username.includes('@');
+                const email = isEmailLogin
+                    ? username.toLowerCase()
+                    : username.toLowerCase().replace(/\s+/g, '') + '@biocellar.student';
 
                 setLoading(true);
-
+                let signedIn = false;
 
                 try {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({
+                        email,
+                        password
+                    });
 
-                    /* SUPABASE AUTHENTICATION */
-
-                    const { data, error } =
-                        await supabaseClient.auth
-                            .signInWithPassword({
-
-                                email: fakeEmail,
-
-                                password: password
-
-                            });
-
-                    if (error) {
-                        throw error;
+                    if (error) throw error;
+                    if (!data?.user || !data?.session) {
+                        throw new Error('No authenticated session.');
                     }
+                    signedIn = true;
 
+                    const user = data.user;
+                    const legacyAccount = String(user.email || '').toLowerCase().endsWith('@biocellar.student');
 
-                    /* GET STUDENT PROFILE */
+                    // Never overwrite an existing profile or change a user ID.
+                    const getProfile = () => supabaseClient
+                        .from('profiles')
+                        .select('username, class')
+                        .eq('id', user.id)
+                        .maybeSingle();
 
-                    const { data: userProfile,
-                            error: profileError } =
+                    let { data: userProfile, error: profileError } = await getProfile();
 
-                        await supabaseClient
-                            .from('profiles')
-                            .select('username, class')
-                            .eq('id', data.user.id)
-                            .maybeSingle();
-
-
-                    if (profileError) {
-
-                        console.warn(
-                            'Unable to retrieve student profile:',
-                            profileError
-                        );
-
-                    }
-
-
-                    /* SAVE STUDENT INFORMATION */
-
-                    localStorage.setItem(
-                        'biocell_username',
-                        username
+                    const profileSetupError = () => Object.assign(
+                        new Error('Unable to prepare student profile.'),
+                        { code: 'biocell_profile_setup' }
                     );
 
-
-                    if (
-                        userProfile &&
-                        userProfile.class
-                    ) {
-
-                        localStorage.setItem(
-                            'biocell_class',
-                            userProfile.class
-                        );
-
-                    } else {
-
-                        /* ORIGINAL FALLBACK CLASS */
-
-                        localStorage.setItem(
-                            'biocell_class',
-                            '1 Nilam'
-                        );
-
+                    if (profileError && !legacyAccount) {
+                        throw profileSetupError();
+                    }
+                    if (profileError && legacyAccount) {
+                        console.warn('Unable to retrieve legacy profile.');
                     }
 
+                    if (!legacyAccount && !userProfile) {
+                        // Only new email registrations from register.html can be completed here.
+                        // Metadata supplies display information only, never authorization.
+                        const metadata = user.user_metadata || {};
+                        const displayName = typeof metadata.username === 'string' ? metadata.username.trim() : '';
+                        const studentClass = typeof metadata.class === 'string' ? metadata.class.trim() : '';
+
+                        if (!user.email_confirmed_at ||
+                            metadata.biocell_registration !== 'email-v1' ||
+                            !displayName || !studentClass) {
+                            throw profileSetupError();
+                        }
+
+                        const { error: insertError } = await supabaseClient
+                            .from('profiles')
+                            .insert({
+                                id: user.id,
+                                username: displayName,
+                                class: studentClass
+                            });
+
+                        if (insertError && insertError.code !== '23505') {
+                            throw profileSetupError();
+                        }
+
+                        // Re-read using the authenticated UID (also handles concurrent insert).
+                        const result = await getProfile();
+                        if (result.error || !result.data) throw profileSetupError();
+                        userProfile = result.data;
+                    }
+
+                    if (!legacyAccount &&
+                        (!userProfile || !userProfile.username || !userProfile.class)) {
+                        throw profileSetupError();
+                    }
+
+                    /* Preserve the original storage keys and legacy fallback. */
+                    localStorage.setItem(
+                        'biocell_username',
+                        legacyAccount ? (isEmailLogin ? (userProfile?.username || username.split('@')[0]) : username) : userProfile.username
+                    );
+                    localStorage.setItem(
+                        'biocell_class',
+                        userProfile?.class || '1 Nilam'
+                    );
 
                     /* REDIRECT TO HOME PAGE */
 
@@ -2528,10 +2583,17 @@
 
                 } catch (error) {
 
-                    console.error(
-                        'BioCell-AR login error:',
-                        error
-                    );
+                    if (signedIn) {
+                        // Avoid entering the dashboard with incomplete profile data.
+                        try {
+                            await supabaseClient.auth.signOut({ scope: 'local' });
+                        } catch (_) {
+                            // The next login may be retried.
+                        }
+                        localStorage.removeItem('biocell_username');
+                        localStorage.removeItem('biocell_class');
+                    }
+                    console.error('BioCell-AR login error:', error?.code || 'login_failed');
 
                     showError(
                         getFriendlyError(error)

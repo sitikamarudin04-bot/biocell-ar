@@ -1,0 +1,63 @@
+
+/* ========================================
+   BIOCELL-AR — POWERED BY META
+   ======================================== */
+
+.powered-by-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px auto 0;
+}
+
+.powered-by-meta span {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: #cbd5e1;
+}
+
+.powered-by-meta img {
+    display: block;
+    height: 30px;
+    width: auto;
+    object-fit: contain;
+}
+
+/* Latar belakang cerah */
+.powered-by-meta.light span {
+    color: #475569;
+}
+
+/* Paparan telefon */
+@media (max-width: 600px) {
+    .powered-by-meta span {
+        font-size: 11px;
+    }
+
+    .powered-by-meta img {
+        height: 25px;
+    }
+}
+/* POWERED BY META — BOTTOM POSITION */
+
+.brand-panel {
+    position: relative;
+    padding-bottom: 85px;
+}
+
+.brand-panel > .powered-by-meta {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 10;
+    white-space: nowrap;
+}
+
+.brand-panel > .powered-by-meta img {
+    height: 36px;
+    width: auto;
+}
