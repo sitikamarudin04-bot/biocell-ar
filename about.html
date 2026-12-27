@@ -380,6 +380,44 @@
             color: #4ade80;
         }
 
+        .my-profile-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    margin: 18px 0 10px;
+    border-radius: 11px;
+    border: 1px solid #00d9f54d;
+    background: #00d9f51a;
+    color: #67e8f9;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.my-profile-btn:hover,
+.my-profile-btn:focus-visible {
+    background: #086ca1;
+    color: white;
+}
+
+.my-profile-btn svg {
+    width: 19px;
+    height: 19px;
+}
+
+.my-profile-btn .profile-en {
+    display: none;
+}
+
+html:lang(en) .my-profile-btn .profile-bm {
+    display: none;
+}
+
+html:lang(en) .my-profile-btn .profile-en {
+    display: inline;
+}
         .logout-btn {
             width: 100%;
             padding: 12px;
@@ -769,7 +807,7 @@
         }
 
         /* =========================================
-           11. FOOTER
+        11. FOOTER
         ========================================= */
 
         .footer-container {
@@ -1825,7 +1863,7 @@ body {
 
                         </div>
 
-                        <div class="profile-details">
+                        <div class="profile-details" style="display: none;">
 
                             <div class="detail-row">
 
@@ -1866,6 +1904,20 @@ body {
 
                         </div>
 
+                        <a href="profile.html" class="my-profile-btn">
+
+    <svg aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round">
+    <use href="#icon-user"/>
+</svg>
+
+    <span class="profile-bm">Profil Saya</span>
+    <span class="profile-en">My Profile</span>
+
+</a>
                         <button class="logout-btn"
                                 type="button"
                                 id="logoutButton">
@@ -1966,7 +2018,7 @@ const translations = {
                     'Log keluar tidak berjaya. Sila cuba lagi.',
 
                 footer:
-                    '© 2026 BioCell-AR | ' +
+                    
                     'Pembelajaran Interaktif Realiti Terimbuh (AR) ' +
                     'Sains Tingkatan 1 KSSM'
             },
@@ -2042,7 +2094,7 @@ const translations = {
                     'Unable to log out. Please try again.',
 
                 footer:
-                    '© 2026 BioCell-AR | ' +
+                    
                     'Interactive Web-Based Augmented Reality ' +
                     'for Form 1 Science KSSM'
             }

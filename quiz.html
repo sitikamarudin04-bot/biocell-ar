@@ -387,6 +387,27 @@
             color: #4ade80;
         }
 
+        .my-profile-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    margin: 18px 0 10px;
+    border-radius: 11px;
+    border: 1px solid #00d9f54d;
+    background: #00d9f51a;
+    color: #67e8f9;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.my-profile-btn:hover,
+.my-profile-btn:focus-visible {
+    background: #086ca1;
+    color: white;
+}
+
         .logout-btn {
             width: 100%;
             padding: 12px;
@@ -1460,8 +1481,6 @@
 .arena .audio-status{margin-top:6px}
 #guideAudioStatus{color:#dbeafe;font-size:12px}
 #guideAudioStatus:empty{display:none}
-.footer-container{background:#091c35ed;border-color:#5189ae66}
-.footer-container p{color:#d2e8f7}
 @media(max-width:560px){
  .arena .arena-banner{padding:15px}
  .arena .arena-heading{padding:8px 10px;gap:6px}
@@ -1798,21 +1817,21 @@
                         <div class="profile-mini">
 
                             <span class="profile-name"
-                                  id="displayUsername">
+                                id="displayUsername">
                                 Pelajar
                             </span>
 
                             <span class="profile-role"
-                                  data-i18n="student">
+                                data-i18n="student">
                                 Pelajar
                             </span>
 
                         </div>
 
                         <svg class="chevron"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="2">
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
                             <use href="#icon-chevron"/>
                         </svg>
 
@@ -1821,35 +1840,35 @@
                     <!-- PROFILE DROPDOWN -->
 
                     <div class="profile-dropdown"
-                         id="profileDropdown"
-                         hidden>
+                        id="profileDropdown"
+                        hidden>
 
                         <div class="profile-dropdown-header">
 
                             <div class="avatar avatar-large">
 
                                 <svg fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="2"
-                                     stroke-linecap="round">
-                                    <use href="#icon-user"/>
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round">
+                                <use href="#icon-user"/>
                                 </svg>
 
                             </div>
 
                             <p class="dropdown-name"
-                               id="dropdownFullname">
+                            id="dropdownFullname">
                                 Pelajar
                             </p>
 
                             <span class="dropdown-badge"
-                                  id="dropdownClassBadge">
+                            id="dropdownClassBadge">
                                 -
                             </span>
 
                         </div>
 
-                        <div class="profile-details">
+                        <div class="profile-details" style="display: none;">
 
                             <div class="detail-row">
 
@@ -1890,6 +1909,17 @@
 
                         </div>
 
+                        <a href="profile.html" class="my-profile-btn">
+    <svg aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round">
+    <use href="#icon-user"/>
+    </svg>
+
+    <span data-i18n="myProfile">Profil Saya</span>
+</a>
                         <button class="logout-btn"
                                 type="button"
                                 id="logoutButton">
@@ -1931,7 +1961,7 @@
 
         <p data-i18n="footer">
 
-            © 2026 BioCell-AR |
+            
             Pembelajaran Interaktif Realiti Terimbuh (AR)
             Sains Tingkatan 1 KSSM
 
@@ -1997,6 +2027,7 @@
                 classLabel: 'Kelas',
                 status: 'Status',
                 active: '● Aktif',
+                myProfile: 'Profil Saya',
                 logout: 'Log Keluar',
 
                 heroBadge: 'SAINS TINGKATAN 1 KSSM • BAB 2',
@@ -2048,7 +2079,7 @@
                     'Log keluar tidak berjaya. Sila cuba lagi.',
 
                 footer:
-                    '© 2026 BioCell-AR | ' +
+                    
                     'Pembelajaran Interaktif Realiti Terimbuh (AR) ' +
                     'Sains Tingkatan 1 KSSM'
             },
@@ -2072,6 +2103,7 @@
                 classLabel: 'Class',
                 status: 'Status',
                 active: '● Active',
+                myProfile: 'My Profile',
                 logout: 'Log Out',
 
                 heroBadge: 'FORM 1 SCIENCE KSSM • CHAPTER 2',
@@ -2124,7 +2156,7 @@
                     'Unable to log out. Please try again.',
 
                 footer:
-                    '© 2026 BioCell-AR | ' +
+                    
                     'Interactive Web-Based Augmented Reality ' +
                     'for Form 1 Science KSSM'
             }

@@ -324,6 +324,14 @@ a{color:inherit;text-decoration:none}unused-nav a:hover{color:#58e2ff}body{displ
             color: #4ade80;
         }
 
+        .my-profile-btn {
+            display:flex;align-items:center;justify-content:center;gap:8px;
+            padding:12px;margin:18px 0 10px;border-radius:11px;
+            border:1px solid #00d9f54d;background:#00d9f51a;
+            color:#67e8f9;font-size:14px;font-weight:700;
+        }
+        .my-profile-btn:hover,.my-profile-btn:focus-visible {background:#086ca1;color:white}
+
         .logout-btn {
             width: 100%;
             padding: 12px;
@@ -372,12 +380,12 @@ a{color:inherit;text-decoration:none}unused-nav a:hover{color:#58e2ff}body{displ
             padding: 17px 20px;
             text-align: center;
             border-top: 1px solid rgba(103, 232, 249, 0.12);
-            background: #091c35ed;
+            background: rgba(4, 12, 26, 0.55);
         }
 
         .footer-container p {
             font-size: 12px;
-            color: #d2e8f7;
+            color: #a8bbd0;
             line-height: 1.6;
         }
         @media (max-width: 1550px) {
@@ -561,6 +569,11 @@ a{color:inherit;text-decoration:none}unused-nav a:hover{color:#58e2ff}body{displ
         }
 
  .profile-trigger[aria-current]{border-color:#00c9ef;box-shadow:0 0 12px #00bde62b}.profile-dropdown{max-height:75dvh;overflow:auto}
+.header-container .dropdown-name{color:white;line-height:normal}
+@media(min-width:801px) and (max-height:900px){
+.navbar{min-height:64px;padding-top:7px;padding-bottom:7px}
+.footer-container{padding:9px 20px}}
+@media(max-width:680px){.footer-container{padding:12px}}
 </style><body>    <svg xmlns="http://www.w3.org/2000/svg"
          style="position:absolute;width:0;height:0;overflow:hidden"
          aria-hidden="true">
@@ -914,7 +927,7 @@ a{color:inherit;text-decoration:none}unused-nav a:hover{color:#58e2ff}body{displ
 
                         </div>
 
-                        <div class="profile-details">
+                        <div class="profile-details" hidden>
 
                             <div class="detail-row">
 
@@ -955,6 +968,11 @@ a{color:inherit;text-decoration:none}unused-nav a:hover{color:#58e2ff}body{displ
 
                         </div>
 
+                        <a href="profile.html" class="my-profile-btn" aria-current="page">
+                            <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#icon-user"/></svg>
+                            <span data-en="My Profile">Profil Saya</span>
+                        </a>
+
                         <button class="logout-btn"
                                 type="button"
                                 id="logoutButton">
@@ -983,9 +1001,9 @@ a{color:inherit;text-decoration:none}unused-nav a:hover{color:#58e2ff}body{displ
     </header>
 <main><section><div><small data-en="FORM 1 SCIENCE KSSM · CHAPTER 2">SAINS TINGKATAN 1 KSSM · BAB 2</small><h1 id=title>Profil <span>Saya</span></h1><div data-en="View your account details and change your password.">Semak maklumat akaun dan tukar kata laluan anda.</div></div><svg viewBox="0 0 48 48"><circle cx="22" cy="14" r="8"/><path d="M6 40v-4q0-11 16-11l4 .3M36 23l9 4v6q0 8-9 12-9-4-9-12v-6zM32 34l3 3 6-7"/></svg></section><article><div class=id><div id=av class=card-avatar>–</div><div><h2 id=display>…</h2><span data-en="Student">Pelajar</span></div></div><h3 data-en="Personal information">Maklumat Peribadi</h3><div class=grid><label><span data-en="Username">Nama Pengguna</span><input id=nameField readonly><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg></label><label><span data-en="Class">Kelas</span><input id=group readonly><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg></label><label><span data-en="Email">E-mel</span><input id=mail readonly><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg></label></div><output id=msg></output><div class="security row"><button id=change disabled><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg> <span data-en="Change password">Tukar Kata Laluan</span><b>›</b></button></div><div class=row><a href="home.html" data-en="← Home">← Utama</a></div></article></main>    <footer class="footer-container">
 
-        <p data-en="© 2026 BioCell-AR | Interactive Augmented Reality (AR) Learning for Form 1 Science KSSM">
+        <p data-en= "Interactive Web-Based Augmented Reality for Form 1 Science KSSM">
 
-            © 2026 BioCell-AR |
+        
             Pembelajaran Interaktif Realiti Terimbuh (AR)
             Sains Tingkatan 1 KSSM
 

@@ -389,6 +389,44 @@
             color: #4ade80;
         }
 
+        .my-profile-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    margin: 18px 0 10px;
+    border-radius: 11px;
+    border: 1px solid #00d9f54d;
+    background: #00d9f51a;
+    color: #67e8f9;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.my-profile-btn:hover,
+.my-profile-btn:focus-visible {
+    background: #086ca1;
+    color: white;
+}
+
+.my-profile-btn svg {
+    width: 19px;
+    height: 19px;
+}
+
+.my-profile-btn .profile-en {
+    display: none;
+}
+
+html:lang(en) .my-profile-btn .profile-bm {
+    display: none;
+}
+
+html:lang(en) .my-profile-btn .profile-en {
+    display: inline;
+}
         .logout-btn {
             width: 100%;
             padding: 12px;
@@ -1533,8 +1571,7 @@ body{
 .confetti-layer i{position:absolute;top:-12px;width:7px;height:12px;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(650px) rotate(540deg);opacity:0}}
 @keyframes resultPop{0%{transform:scale(.55);opacity:.4}75%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
-.footer-container{background:#091c35ed;border-color:#5189ae66}
-.footer-container p{color:#d2e8f7}
+
 body.board-open{overflow:hidden}
 #arena.window-board{position:fixed;inset:0;z-index:2000}
 #arena.immersive{width:100%;height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:0;background:#f7fcff;padding:0 max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
@@ -1932,8 +1969,7 @@ body.board-open{overflow:hidden}
 
                         </div>
 
-                        <div class="profile-details">
-
+                        <div class="profile-details" style="display: none;">
                             <div class="detail-row">
 
                                 <span data-i18n="studentId">
@@ -1973,6 +2009,20 @@ body.board-open{overflow:hidden}
 
                         </div>
 
+                        <a href="profile.html" class="my-profile-btn">
+
+    <svg aria-hidden="true"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round">
+        <use href="#icon-user"/>
+    </svg>
+
+    <span class="profile-bm">Profil Saya</span>
+    <span class="profile-en">My Profile</span>
+
+</a>
                         <button class="logout-btn"
                                 type="button"
                                 id="logoutButton">
@@ -2025,7 +2075,7 @@ body.board-open{overflow:hidden}
 
         <p data-i18n="footer">
 
-            © 2026 BioCell-AR |
+            
             Pembelajaran Interaktif Realiti Terimbuh (AR)
             Sains Tingkatan 1 KSSM
 
@@ -2142,7 +2192,7 @@ body.board-open{overflow:hidden}
                     'Log keluar tidak berjaya. Sila cuba lagi.',
 
                 footer:
-                    '© 2026 BioCell-AR | ' +
+                    
                     'Pembelajaran Interaktif Realiti Terimbuh (AR) ' +
                     'Sains Tingkatan 1 KSSM'
             },
@@ -2218,7 +2268,7 @@ body.board-open{overflow:hidden}
                     'Unable to log out. Please try again.',
 
                 footer:
-                    '© 2026 BioCell-AR | ' +
+                    
                     'Interactive Web-Based Augmented Reality ' +
                     'for Form 1 Science KSSM'
             }
@@ -2226,7 +2276,7 @@ body.board-open{overflow:hidden}
 
 
         /* =========================================
-           3. LANGUAGE FUNCTION
+        3. LANGUAGE FUNCTION
         ========================================= */
 
         function setLanguage(lang) {

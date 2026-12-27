@@ -389,6 +389,44 @@
             color: #4ade80;
         }
 
+        .my-profile-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    margin: 18px 0 10px;
+    border-radius: 11px;
+    border: 1px solid #00d9f54d;
+    background: #00d9f51a;
+    color: #67e8f9;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.my-profile-btn:hover,
+.my-profile-btn:focus-visible {
+    background: #086ca1;
+    color: white;
+}
+
+.my-profile-btn svg {
+    width: 19px;
+    height: 19px;
+}
+
+.my-profile-btn .profile-en {
+    display: none;
+}
+
+html:lang(en) .my-profile-btn .profile-bm {
+    display: none;
+}
+
+html:lang(en) .my-profile-btn .profile-en {
+    display: inline;
+}
         .logout-btn {
             width: 100%;
             padding: 12px;
@@ -1568,8 +1606,7 @@ body.board-open{overflow:hidden}
 .immersive .playbar{position:sticky;top:0;z-index:4;min-height:55px;background:#f7fcff}
 .immersive .speed-main{max-width:1400px;width:100%;margin-inline:auto}
 .immersive .record-note{display:none}
-.footer-container{background:#091c35ed;border-color:#5189ae66}
-.footer-container p{color:#d2e8f7}
+
 [hidden]{display:none!important}
 @media(min-width:901px) and (max-height:850px){.game-shell{margin:12px auto;gap:10px}.game-hero{padding:13px 19px}.speed-emblem{width:62px;height:62px}.playbar{min-height:57px}.speed-panel{padding:15px}.clock{width:75px;height:75px}.options button{min-height:57px}#readQuestion{margin-bottom:10px}#questionText{margin-top:4px;font-size:clamp(19px,1.8vw,26px)}}
 @media(max-width:1130px){.speed-emblem{display:none}.game-hero{gap:12px}.game-hero .tools button{font-size:12px;padding-inline:8px}}
@@ -1948,7 +1985,7 @@ body.board-open{overflow:hidden}
 
                         </div>
 
-                        <div class="profile-details">
+                        <div class="profile-details" style="display: none;">
 
                             <div class="detail-row">
 
@@ -1988,6 +2025,21 @@ body.board-open{overflow:hidden}
                             </div>
 
                         </div>
+
+                        <a href="profile.html" class="my-profile-btn">
+
+    <svg aria-hidden="true"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round">
+        <use href="#icon-user"/>
+    </svg>
+
+    <span class="profile-bm">Profil Saya</span>
+    <span class="profile-en">My Profile</span>
+
+</a>
 
                         <button class="logout-btn"
                                 type="button"
@@ -2032,7 +2084,7 @@ body.board-open{overflow:hidden}
 
         <p data-i18n="footer">
 
-            © 2026 BioCell-AR |
+            
             Pembelajaran Interaktif Realiti Terimbuh (AR)
             Sains Tingkatan 1 KSSM
 
@@ -2149,7 +2201,7 @@ body.board-open{overflow:hidden}
                     'Log keluar tidak berjaya. Sila cuba lagi.',
 
                 footer:
-                    '© 2026 BioCell-AR | ' +
+                    
                     'Pembelajaran Interaktif Realiti Terimbuh (AR) ' +
                     'Sains Tingkatan 1 KSSM'
             },
@@ -2225,7 +2277,7 @@ body.board-open{overflow:hidden}
                     'Unable to log out. Please try again.',
 
                 footer:
-                    '© 2026 BioCell-AR | ' +
+                    
                     'Interactive Web-Based Augmented Reality ' +
                     'for Form 1 Science KSSM'
             }

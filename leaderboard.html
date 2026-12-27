@@ -380,6 +380,45 @@
             color: #4ade80;
         }
 
+        .my-profile-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    margin: 18px 0 10px;
+    border-radius: 11px;
+    border: 1px solid #00d9f54d;
+    background: #00d9f51a;
+    color: #67e8f9;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.my-profile-btn:hover,
+.my-profile-btn:focus-visible {
+    background: #086ca1;
+    color: white;
+}
+
+.my-profile-btn svg {
+    width: 19px;
+    height: 19px;
+}
+
+.my-profile-btn .profile-en {
+    display: none;
+}
+
+html:lang(en) .my-profile-btn .profile-bm {
+    display: none;
+}
+
+html:lang(en) .my-profile-btn .profile-en {
+    display: inline;
+}
+
         .logout-btn {
             width: 100%;
             padding: 12px;
@@ -1559,7 +1598,7 @@ body{background-color:#153669;background-image:linear-gradient(135deg,rgba(13,39
 #badgeDialog .eyebrow{color:#fcd77d}
 #badgeDialog h2{color:#f4f9ff}
 #badgeDialog #closeBadge{background:#e2f3ff;color:#164a6b;border-color:#93c5e5;min-height:42px}
-.footer-container{background:#091c35ed;border-color:#5189ae66}.footer-container p{color:#d2e8f7}
+
 @media(max-width:920px){
  .leaderboard-wrapper .layout{grid-template-columns:1fr}
  .leaderboard-wrapper .hall-badges{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2042,7 +2081,7 @@ body{background-color:#153669;background-image:linear-gradient(135deg,rgba(13,39
 
                         </div>
 
-                        <div class="profile-details">
+                        <div class="profile-details" style="display: none;">
 
                             <div class="detail-row">
 
@@ -2083,6 +2122,21 @@ body{background-color:#153669;background-image:linear-gradient(135deg,rgba(13,39
 
                         </div>
 
+                        <a href="profile.html" class="my-profile-btn">
+
+    <svg aria-hidden="true"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round">
+        <use href="#icon-user"/>
+    </svg>
+
+    <span class="profile-bm">Profil Saya</span>
+    <span class="profile-en">My Profile</span>
+
+</a>
+
                         <button class="logout-btn"
                                 type="button"
                                 id="logoutButton">
@@ -2112,7 +2166,7 @@ body{background-color:#153669;background-image:linear-gradient(135deg,rgba(13,39
 <button id="allWinners" type="button" aria-expanded="false" aria-controls="podiumContainer" hidden></button>
 <p id="tieInfo" class="muted" hidden></p><h2 id="rankingHeading"></h2><div class="toolbar"><input id="searchStudentInput" class="search-input" type="search"><button id="mine" hidden data-t="mine" aria-pressed="false"></button><button id="refresh" data-t="refresh"></button></div><p id="status" class="muted" role="status"></p><div id="rankingList"></div><p class="privacy" data-t="privacy"></p></section><aside class="panel"><h2 id="sideTitle"></h2><div id="personal"></div></aside></div><section class="panel" id="hallBadgePanel" hidden><h2 id="badgeHeading"></h2><p class="muted" id="badgeSummary"></p><div class="hall-badges" id="hallBadges"></div><p class="muted" id="badgeNote"></p></section><dialog id="badgeDialog" aria-labelledby="badgeTitle"><div id="badgeDetail"></div><button class="action" id="closeBadge"></button></dialog></main><footer class="footer-container"><p data-t="footer"></p></footer><script>const URL_DB='https://jzsbpfbeggaozvvguzwx.supabase.co', KEY='sb_publishable_1I8UsIoz_NbyDszEY2r2QA_C8_luUgs';
 const db=window.supabase?.createClient(URL_DB,KEY); const $=id=>document.getElementById(id);
-const T={ms:{heroLabel:'BIOCELL-AR • PENCAPAIAN MURID',title:'Papan Kedudukan',subtitle:'Raikan usaha, tingkatkan pencapaian dan teruskan kembara dunia sel.',top:'Podium Saintis Terbaik',ranking:'Kedudukan Keseluruhan',mine:'Kedudukan Saya',refresh:'Muat Semula',privacy:'Nama pelajar lain disamarkan. Ranking berdasarkan jumlah markah terbaik bagi tujuh aktiviti (38 markah).',play:'Kembali ke Menu Kuiz',footer:'© 2026 BioCell-AR | Pembelajaran Interaktif Realiti Terimbuh (AR) Sains Tingkatan 1 KSSM',search:'Cari nama paparan...',loading:'Memuatkan papan kedudukan...',error:'Data tidak dapat dimuatkan. Cuba muat semula.',empty:'Belum ada rekod.',vacant:'Belum diisi',me:'Anda',points:'markah',activities:'aktiviti dimainkan',personal:'Rekod Pencapaian Saya',classTitle:'Mod Kelas',classNote:'Lihat kedudukan umum. Rekod peribadi hanya tersedia dalam Mod Individu.',unranked:'Main kuiz untuk mendapatkan kedudukan anda.',home:'Utama',explorer:'Terokai Sel 3D',quiz:'Kuiz',about:'Tentang Kami',help:'Bantuan',student:'Pelajar',logout:'Log Keluar',exit:'Keluar Mod Kelas',games:['Drag & Drop','Padanan Fungsi Sel','Kuiz Pantas','Jejak Struktur Sel']},en:{heroLabel:'BIOCELL-AR • STUDENT ACHIEVEMENTS',title:'Leaderboard',subtitle:'Celebrate effort, improve your results and explore the world of cells.',top:'Top Scientists',ranking:'Overall Rankings',mine:'My Ranking',refresh:'Refresh',privacy:'Other student names are masked. Rankings use the sum of best scores across seven activities (38 points).',play:'Back to Quiz Menu',footer:'© 2026 BioCell-AR | Interactive Augmented Reality (AR) Learning for Form 1 KSSM Science',search:'Search display names...',loading:'Loading leaderboard...',error:'Unable to load data. Please refresh.',empty:'No records yet.',vacant:'Vacant',me:'You',points:'points',activities:'activities played',personal:'My Achievements',classTitle:'Class Mode',classNote:'View overall rankings. Personal records are available in Individual Mode only.',unranked:'Play a quiz to earn your ranking.',home:'Home',explorer:'Explore 3D Cells',quiz:'Quiz',about:'About Us',help:'Help',student:'Student',logout:'Log Out',exit:'Exit Class Mode',games:['Drag & Drop','Cell Function Match','Speed Quiz','Cell Structure Hunt']}};
+const T={ms:{heroLabel:'BIOCELL-AR • PENCAPAIAN MURID',title:'Papan Kedudukan',subtitle:'Raikan usaha, tingkatkan pencapaian dan teruskan kembara dunia sel.',top:'Podium Saintis Terbaik',ranking:'Kedudukan Keseluruhan',mine:'Kedudukan Saya',refresh:'Muat Semula',privacy:'Nama pelajar lain disamarkan. Ranking berdasarkan jumlah markah terbaik bagi tujuh aktiviti (38 markah).',play:'Kembali ke Menu Kuiz',footer:' Pembelajaran Interaktif Realiti Terimbuh (AR) Sains Tingkatan 1 KSSM',search:'Cari nama paparan...',loading:'Memuatkan papan kedudukan...',error:'Data tidak dapat dimuatkan. Cuba muat semula.',empty:'Belum ada rekod.',vacant:'Belum diisi',me:'Anda',points:'markah',activities:'aktiviti dimainkan',personal:'Rekod Pencapaian Saya',classTitle:'Mod Kelas',classNote:'Lihat kedudukan umum. Rekod peribadi hanya tersedia dalam Mod Individu.',unranked:'Main kuiz untuk mendapatkan kedudukan anda.',home:'Utama',explorer:'Terokai Sel 3D',quiz:'Kuiz',about:'Tentang Kami',help:'Bantuan',student:'Pelajar',logout:'Log Keluar',exit:'Keluar Mod Kelas',games:['Drag & Drop','Padanan Fungsi Sel','Kuiz Pantas','Jejak Struktur Sel']},en:{heroLabel:'BIOCELL-AR • STUDENT ACHIEVEMENTS',title:'Leaderboard',subtitle:'Celebrate effort, improve your results and explore the world of cells.',top:'Top Scientists',ranking:'Overall Rankings',mine:'My Ranking',refresh:'Refresh',privacy:'Other student names are masked. Rankings use the sum of best scores across seven activities (38 points).',play:'Back to Quiz Menu',footer:'Interactive Augmented Reality (AR) Learning for Form 1 KSSM Science',search:'Search display names...',loading:'Loading leaderboard...',error:'Unable to load data. Please refresh.',empty:'No records yet.',vacant:'Vacant',me:'You',points:'points',activities:'activities played',personal:'My Achievements',classTitle:'Class Mode',classNote:'View overall rankings. Personal records are available in Individual Mode only.',unranked:'Play a quiz to earn your ranking.',home:'Home',explorer:'Explore 3D Cells',quiz:'Quiz',about:'About Us',help:'Help',student:'Student',logout:'Log Out',exit:'Exit Class Mode',games:['Drag & Drop','Cell Function Match','Speed Quiz','Cell Structure Hunt']}};
 let lang=localStorage.getItem('biocellLanguage')==='en'?'en':'ms', mode='class', rows=[], state='loading', onlyMe=false, busy=false, user=null;
 const t=()=>T[lang]; const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 Object.assign(T.ms,{overall:'Keseluruhan',classTab:'Kelas Saya',overallNote:'Kedudukan semua pelajar BioCell-AR',classRanking:'Kedudukan Kelas Saya',tie:'Kedudukan seri'});Object.assign(T.en,{overall:'Overall',classTab:'My Class',overallNote:'Rankings across all BioCell-AR students',classRanking:'My Class Rankings',tie:'Shared rank'});
@@ -2189,7 +2243,7 @@ const translations = {
                     'Log keluar tidak berjaya. Sila cuba lagi.',
 
                 footer:
-                    '© 2026 BioCell-AR | ' +
+                    
                     'Pembelajaran Interaktif Realiti Terimbuh (AR) ' +
                     'Sains Tingkatan 1 KSSM'
             },
@@ -2265,7 +2319,7 @@ const translations = {
                     'Unable to log out. Please try again.',
 
                 footer:
-                    '© 2026 BioCell-AR | ' +
+                    
                     'Interactive Web-Based Augmented Reality ' +
                     'for Form 1 Science KSSM'
             }
