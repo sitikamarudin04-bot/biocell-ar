@@ -3271,6 +3271,10 @@ button.hotspot::after {
 #af-workspace button:hover { border-color:#007dcc; }
 #af-workspace button:focus-visible { outline:3px solid #1b8ed5; outline-offset:2px; }
 #af-workspace #af-play, #af-workspace .af-switch button[aria-pressed=true] { background:linear-gradient(115deg,#008aca,#1553c9);color:white;border-color:#0868c8; }
+#af-workspace #af-voice[aria-pressed=true]{background:#e4f6ff;color:#0058ad;border-color:#087fd5}
+#af-workspace #af-voice-retry[hidden],#af-voice-message:empty{display:none}
+#af-voice-message{flex-basis:100%;font-size:13px;color:#79470a;overflow-wrap:anywhere}
+@media(max-width:600px){#af-workspace .af-controls #af-progress{order:5;flex-basis:100%}#af-workspace .af-controls{justify-content:center}}
 #af-workspace progress { flex:1;min-width:65px;accent-color:#007bdc;height:8px; }
 #af-workspace .af-right { padding:21px;background:linear-gradient(125deg,#f6fbff,#deefff); }
 #af-workspace .af-switch, #af-workspace .af-options { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0; }
@@ -4381,6 +4385,9 @@ button.hotspot::after {
                 </div>
                 <div class="af-controls">
                     <button id="af-play" type="button">Ⅱ Jeda</button>
+                    <button type="button" id="af-voice" aria-pressed="true">🔊 Suara ON</button>
+                    <button type="button" id="af-voice-retry" hidden>▶ Main suara</button>
+                    <span id="af-voice-message" role="status"></span>
                     <progress id="af-progress" max="1" value="0" aria-label="Kemajuan animasi"></progress>
                     <button id="af-replay" type="button" data-i18n="afReplay">↻ Ulang</button>
                     <button id="af-fullscreen" type="button">⛶ Skrin Penuh</button>
@@ -5001,7 +5008,7 @@ button.hotspot::after {
         const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         $('launchIOSAR').addEventListener('click', () => {
-            const url = new URL('explorer-ios-ar.html', location.href);
+            const url = new URL('ar.html', location.href);
             url.searchParams.set('lang', currentLanguage);
             location.assign(url.href);
         });
@@ -5038,7 +5045,11 @@ button.hotspot::after {
         }
         function refreshARFeedback() {
             if (arFeedbackState === 'idle' || arFeedbackState === 'ready') {
-                setARFeedback((isAppleMobile && currentCellMode === 'animal') || modelViewer.canActivateAR ? 'ready' : 'idle');
+                setARFeedback(
+    isAppleMobile || modelViewer.canActivateAR
+        ? 'ready'
+        : 'idle'
+);
             }
         }
         $('launchAR').addEventListener('click', () => {
@@ -5849,7 +5860,17 @@ button.hotspot::after {
 
                 // Keep the original GLB in the normal 3D explorer on every device.
                 // Apple animal-cell AR opens the dedicated lightweight Quick Look launcher.
-                const useIOSLauncher = isAppleMobile && mode === 'animal';
+                // Android: gunakan WebXR untuk hotspot interaktif
+const isAndroidDevice =
+    /Android/i.test(navigator.userAgent);
+
+if (isAndroidDevice) {
+    modelViewer.setAttribute(
+        'ar-modes',
+        'webxr'
+    );
+}
+                const useIOSLauncher = isAppleMobile;
                 $('launchIOSAR').hidden = !useIOSLauncher;
                 modelViewer.toggleAttribute('ar', !useIOSLauncher);
                 const newSource = mode === 'plant'
@@ -7107,6 +7128,75 @@ button.hotspot::after {
             animal:{nucleus:[0,30,50], mitochondria:[0,20,33],membrane:[0,12,37],cytoplasm:[0,16,42]},
             plant:{nucleus:[8,27,50],mitochondria:[0,13,24],membrane:[0,9,26],cytoplasm:[0,15,36],cellWall:[0,28,92],chloroplast:[0,12,25],vacuole:[0,18,55]}
         };
+        // Narration belongs only to the function animation workspace.
+        const afVoiceButton = $('af-voice');
+        let afVoiceEnabled = true, afVoiceTrack = null, afVoiceRun = 0;
+        let afVoiceLanguage = '', afVoiceDone = false;
+
+        function afVoiceLabel() {
+            afVoiceButton.setAttribute('aria-pressed',String(afVoiceEnabled));
+            afVoiceButton.textContent = afVoiceEnabled
+                ? afLang('🔊 Suara ON','🔊 Voice ON')
+                : afLang('🔇 Suara OFF','🔇 Voice OFF');
+            $('af-voice-retry').textContent = afLang('▶ Main suara','▶ Play voice');
+        }
+        function afVoicePause() {
+            ++afVoiceRun;
+            afVoiceTrack?.pause();
+        }
+        function afVoiceReset() {
+            afVoicePause();
+            if (afVoiceTrack) {
+                afVoiceTrack.removeAttribute('src');
+                afVoiceTrack.load();
+                afVoiceTrack = null;
+            }
+            afVoiceDone = false;
+            afVoiceLanguage = currentLanguage;
+            $('af-voice-message').textContent = '';
+            $('af-voice-retry').hidden = true;
+            afVoiceLabel();
+        }
+        async function afVoicePlay() {
+            if (!afVoiceEnabled || afVoiceDone || !afPlaying || !afReady ||
+                afPanel.hidden || document.hidden) return;
+            if (guidePlaying || functionPlaying) stopExplorerAudio();
+            const run = ++afVoiceRun;
+            const stem = afKey === 'cellWall' ? 'wall' : afKey;
+            const path = 'sounds/animations/animation-' + stem + '-' + afLang('bm','en') + '.mp3';
+            if (!afVoiceTrack) {
+                const clip = new Audio(path);
+                afVoiceTrack = clip;
+                clip.addEventListener('ended', () => {
+                    if (afVoiceTrack === clip) afVoiceDone = true;
+                });
+            }
+            const clip = afVoiceTrack;
+            function failed(blocked) {
+                if (run !== afVoiceRun || clip !== afVoiceTrack) return;
+                $('af-voice-retry').hidden = false;
+                $('af-voice-message').textContent = blocked
+                    ? afLang('Tekan Main suara untuk mendengar penerangan.','Tap Play voice to hear the explanation.')
+                    : afLang('Audio tidak tersedia. Semak fail ','Audio unavailable. Check ') + path;
+            }
+            clip.onerror = () => failed(false);
+            $('af-voice-retry').hidden = true;
+            $('af-voice-message').textContent = '';
+            try { await clip.play(); }
+            catch (err) { failed(err.name === 'NotAllowedError'); }
+        }
+        afVoiceButton.addEventListener('click', () => {
+            afVoiceEnabled = !afVoiceEnabled;
+            afVoiceReset();
+            if (afVoiceEnabled) afVoicePlay();
+        });
+        $('af-voice-retry').addEventListener('click', () => {
+            afVoiceReset();
+            afT=0; afLast=0; afDraw(); afStart();
+        });
+        $('explorerGuide').addEventListener('click', () => {
+            if (!afPanel.hidden && afPlaying && afVoiceEnabled && !afVoiceDone) afStop();
+        }, true);
         function afPrepareModel(){
             const source='assets/'+afCell+'_cell.glb';
             afModel.hidden=false;afLastPose='';
@@ -7119,6 +7209,7 @@ button.hotspot::after {
         afModel.addEventListener('load',()=>{
             if(afModel.getAttribute('src')!==afModelSource)return;
             afReady=true;afModelFailed=false;afT=0;afLast=0;afLastPose='';afDraw();
+            afVoicePlay();
         });
         afModel.addEventListener('error',()=>{afReady=false;afModelFailed=true;afStop();afDraw()});
         new ResizeObserver(()=>{afLastPose='';afDraw()}).observe(afStage);
@@ -7162,6 +7253,10 @@ button.hotspot::after {
         $('af-prev').onclick=()=>afPage(-1);
         $('af-next').onclick=()=>afPage(1);
         function afRender() {
+            if (afVoiceLanguage !== currentLanguage) {
+                afVoiceReset();
+                afVoicePlay();
+            }
             const i=afIndex();
             const describe=(v)=> (v.cell===afCell?'':translations[currentLanguage][v.cell]+' · ')+learningData[v.key][currentLanguage].name;
             $('af-count').textContent=(i+1)+' / '+afSequence.length;
@@ -7194,10 +7289,10 @@ button.hotspot::after {
         function afUpdatePlay(){
             $('af-play').textContent=afPlaying?afLang('Ⅱ Jeda','Ⅱ Pause'):afLang('▶ Main','▶ Play');
         }
-        function afStop(){afPlaying=false;cancelAnimationFrame(afFrame);afFrame=0;afLast=0;afUpdatePlay();}
+        function afStop(){afVoicePause();afPlaying=false;cancelAnimationFrame(afFrame);afFrame=0;afLast=0;afUpdatePlay();}
         function afStart(){
             if(afPanel.hidden || document.hidden) return;
-            afStop();afPlaying=true;afUpdatePlay();afFrame=requestAnimationFrame(afTick);
+            afStop();afPlaying=true;afUpdatePlay();afFrame=requestAnimationFrame(afTick);afVoicePlay();
         }
         function afTick(now){
             if(!afPlaying || afPanel.hidden || document.hidden){afStop();return;}
@@ -7205,7 +7300,7 @@ button.hotspot::after {
             afLast=now;afDraw();afFrame=requestAnimationFrame(afTick);
         }
         function afSelect(cell,key){
-            afCell=cell;afKey=key;afT=0;afPrepareModel();afRender();
+            afVoiceReset();afCell=cell;afKey=key;afT=0;afPrepareModel();afRender();
             if(!afReduced.matches)afStart();else afStop();
         }
         function openAnimationMode(){
@@ -7221,13 +7316,13 @@ button.hotspot::after {
         }
         function closeAnimationMode(){
             if(afPanel.hidden)return;
-            afStop();afExitFull();afModel.hidden=true;afPanel.hidden=true;$('tab-animation').classList.remove('active');$('tab-animation').setAttribute('aria-pressed','false');
+            afStop();afVoiceReset();afExitFull();afModel.hidden=true;afPanel.hidden=true;$('tab-animation').classList.remove('active');$('tab-animation').setAttribute('aria-pressed','false');
         }
         $('af-animal').addEventListener('click',()=>{if(afCell!=='animal')afSelect('animal','nucleus');});
         $('af-plant').addEventListener('click',()=>{if(afCell!=='plant')afSelect('plant','nucleus');});
         $('af-options').addEventListener('click',e=>{const b=e.target.closest('[data-af-key]');if(b){afSelect(afCell,b.dataset.afKey);[...$('af-options').children].find(x=>x.dataset.afKey===afKey)?.focus({preventScroll:true});}});
         $('af-play').addEventListener('click',()=>afPlaying?afStop():afStart());
-        $('af-replay').addEventListener('click',()=>{afT=0;afDraw();afStart();});
+        $('af-replay').addEventListener('click',()=>{afVoiceReset();afT=0;afDraw();afStart();});
         document.addEventListener('visibilitychange',()=>{if(document.hidden)afStop();});
         window.addEventListener('pagehide',afStop);
         function afDraw(){
