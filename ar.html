@@ -146,6 +146,12 @@ header{align-items:center;justify-content:center}header img{float:none;width:44p
 }
 @media(max-height:480px){#hint{top:57px;font-size:12px}#panel{max-height:calc(100dvh - 72px)}}
 @media(prefers-reduced-motion:reduce){#scan:after{animation:none}}
+
+#pointers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#touch .dot{height:32px;min-height:32px;width:32px;font-size:14px;border:1.8px solid #fff;box-shadow:0 1px 6px #06182e90}
+#touch .dot::before{content:"";position:absolute;inset:-5px}
+#touch .dot.active{background:#007bbc;color:white}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <div id="stage"></div><div id="touch"></div>
@@ -467,13 +473,16 @@ function stabilize(){
  if(!smooth.visible){lastFrame=0;return}
  const now=performance.now(),dt=now-lastFrame;
  anchor.group.matrix.decompose(pos,rot,scl);rot.normalize();
- const distance=pos.distanceTo(smooth.position)/Math.max(.0001,scl.x);
- const motion=Math.max(distance/.085,rot.angleTo(smooth.quaternion)/.20);
- const tau=66-47*Math.min(1,motion);
- const alpha=!lastFrame||dt>200||distance>.30?1:1-Math.exp(-dt/tau);
- smooth.position.lerp(pos,alpha);
- smooth.quaternion.slerp(rot,alpha);
- smooth.scale.lerp(scl,alpha);
+ // Keep small pose fluctuations inside a dead zone. Follow larger movements faster.
+ const unit=Math.max(.0001,scl.x);
+ const delta=pos.distanceTo(smooth.position)/unit, angle=rot.angleTo(smooth.quaternion);
+ const speed=Math.max(delta/.105,angle/.25);
+ const snap=!lastFrame||dt>420;
+ const gain=snap?1:1-Math.exp(-Math.min(dt,55)/(148-110*Math.min(1,speed)));
+ const soften=(error,band)=>snap?1:gain*Math.max(0,1-band/Math.max(error,1e-9));
+ smooth.position.lerp(pos,soften(delta,.004));
+ smooth.quaternion.slerp(rot,soften(angle,.012));
+ smooth.scale.lerp(scl,soften(scl.distanceTo(smooth.scale)/unit,.004));
  lastFrame=now;
 }
 
@@ -513,7 +522,7 @@ $('reset').onclick=reset;
 function dispose(model){model.traverse(n=>{n.geometry?.dispose();if(n.material)for(let m of [n.material].flat()){for(let v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()}})}
 async function change(){
  const token=++version;mode=$('cell').value;ready=false;fault='';reset();
- dots.forEach(d=>d.el.remove());dots=[];dispose(pivot);pivot.clear();labels();
+ dots.forEach(d=>d.el.remove());leaders.replaceChildren();dots=[];dispose(pivot);pivot.clear();labels();
  const url='assets/'+mode+'_cell.glb';
  try{
  const model=(await loader.loadAsync(url)).scene;
@@ -538,21 +547,47 @@ surface.onpointermove=e=>{
  else{pivot.rotateOnWorldAxis(new T.Vector3(0,1,0),(x-old.x)*.012);pivot.rotateOnWorldAxis(new T.Vector3(1,0,0),(y-old.y)*.012)}
 };
 surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>fingers.delete(e.pointerId);
+// The tip follows the original GLB coordinate; only the number is displaced.
+const ns='http://www.w3.org/2000/svg',leaders=document.createElementNS(ns,'svg');
+leaders.id='pointers';leaders.setAttribute('aria-hidden','true');surface.prepend(leaders);
+const arrows=[[1,-1],[1,1],[-1,-1],[-1,1],[-1,-1],[1,1],[1,-1]];
+function attachLine(d){
+ const g=document.createElementNS(ns,'g');leaders.append(g);
+ g.innerHTML='<path stroke="white" stroke-width="3.5"/><path stroke="currentColor" stroke-width="1.6"/><circle r="4" stroke="white" stroke-width="1.6" fill="currentColor"/>';
+ d.line=g;d.v=new T.Vector3();
+}
 function render(){
  stabilize();
  ar.renderer.render(ar.scene,ar.camera);
- const w=surface.clientWidth,h=surface.clientHeight,used=[];
+ const w=surface.clientWidth,h=surface.clientHeight,used=[],visible=[];
+ const top=$('hint').getBoundingClientRect().bottom+19,bottom=h-21;
  for(const d of dots){
- const v=d.point.getWorldPosition(new T.Vector3()).project(ar.camera);
- const x=(v.x+1)*w/2,y=(1-v.y)*h/2;
- d.el.hidden=!show||!tracking||!ready||Math.abs(v.z)>1||x<0||y<0||x>w||y>h;
- if(d.el.hidden)continue;
- let X=x,Y=y;
- for(let i=0;i<24&&used.some(p=>Math.hypot(p.X-X,p.Y-Y)<37);i++){
- const r=39*(1+Math.floor(i/8));X=x+r*Math.cos(i*Math.PI/4);Y=y+r*Math.sin(i*Math.PI/4)
+  if(!d.line)attachLine(d);
+  const v=d.point.getWorldPosition(d.v).project(ar.camera);
+  d.x=(v.x+1)*w/2;d.y=(1-v.y)*h/2;
+  d.el.hidden=!show||!smooth.visible||!ready||Math.abs(v.z)>1||d.x<0||d.y<0||d.x>w||d.y>h;
+  d.line.style.display=d.el.hidden?'none':'';
+  if(!d.el.hidden)visible.push(d);
  }
- X=Math.max(18,Math.min(w-18,X));Y=Math.max(18,Math.min(h-18,Y));used.push({X,Y});
- d.el.style.left=X+'px';d.el.style.top=Y+'px';
+ for(const d of visible){
+  const {x,y}=d,[dx,dy]=arrows[d.number-1],base=Math.atan2(dy,dx);
+  let X,Y,score=Infinity,choice;
+  for(let k=0;k<24;k++){
+   const a=base+(k%12)*Math.PI/6,r=k<12?43:64;
+   const u=x+r*Math.cos(a),v=y+r*Math.sin(a);
+   if(u<21||u>w-21||v<top||v>bottom)continue;
+   let cost=(k>=12?12:0)+6*(1-Math.cos(a-base))+(k===d.choice?-19:0);
+   for(const p of used)cost+=Math.max(0,44-Math.hypot(u-p.X,v-p.Y))*4;
+   for(const p of visible)cost+=Math.max(0,29-Math.hypot(u-p.x,v-p.y))*3;
+   if(cost<score){score=cost;X=u;Y=v;choice=k}
+  }
+  if(choice===undefined){d.el.hidden=true;d.line.style.display='none';continue}
+  d.choice=choice;used.push({X,Y});
+  const path='M'+x+' '+y+'L'+X+' '+Y;
+  d.line.style.color=d===selected?'#007bbc':d.el.classList.contains('seen')?'#006856':'#102644';
+  d.line.children[0].setAttribute('d',path);d.line.children[1].setAttribute('d',path);
+  d.line.lastChild.setAttribute('cx',x);d.line.lastChild.setAttribute('cy',y);
+  d.el.style.left=X+'px';d.el.style.top=Y+'px';
  }
 }
 function shutdown(){
@@ -572,8 +607,8 @@ async function start(cell){
  T=three;loader=new GLTFLoader();
  const {DRACOLoader}=await import('three/addons/loaders/DRACOLoader.js');
  loader.setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/'));
- ar=new MindARThree({container:$('stage'),imageTargetSrc:'./penanda.mind',maxTrack:1,filterMinCF:0.001,filterBeta:420,warmupTolerance:4,missTolerance:7,uiLoading:'no',uiScanning:'no',uiError:'no'});
- anchor=ar.addAnchor(0);pivot=new T.Group();buildAnchor();ar.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+ ar=new MindARThree({container:$('stage'),imageTargetSrc:'./penanda.mind',maxTrack:1,filterMinCF:0.001,filterBeta:80,warmupTolerance:4,missTolerance:7,uiLoading:'no',uiScanning:'no',uiError:'no'});
+ anchor=ar.addAnchor(0);pivot=new T.Group();buildAnchor();ar.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
  ar.scene.add(new T.HemisphereLight(0xffffff,0xb9d9ff,2.2));const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(1,2,3);ar.scene.add(sun);
  anchor.onTargetFound=()=>{tracking=true;labels()};anchor.onTargetLost=()=>{tracking=false;lastFrame=0;labels()};
  active=true;$('error').textContent=tr('Benarkan kamera dan halakan pada penanda.','Allow camera access and point it at the marker.');
