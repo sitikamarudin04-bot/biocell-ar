@@ -1,132 +1,358 @@
+<!doctype html>
+<html lang="ms"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BioCell-AR · AR Interaktif</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 20%,#075583,#061733 80%);color:white;font:16px/1.45 system-ui,sans-serif}
+#stage,#touch,#intro{position:fixed;inset:0;overflow:hidden}#stage{z-index:0}#touch{touch-action:none;z-index:1}
+#intro{display:grid;place-items:center;padding:22px;overflow:auto;z-index:5;background:radial-gradient(ellipse at 75% 10%,#10558a,#05132e 80%)}
+main{max-width:420px;width:100%}h1{font-size:40px;letter-spacing:-2px;margin:5px 0}b,small{color:#68e7fa}small{font-weight:800;letter-spacing:2px}a{color:#94efff}img{width:92px;border-radius:10px;float:right;margin:5px 0 12px 20px}
+button,select{border:1px solid #8bd7ff66;border-radius:14px;background:#081f40f5;color:white;font:inherit;font-weight:700;min-height:44px;padding:8px 13px;cursor:pointer}
+#start,#sound,.active{background:#6decf7;color:#03244b}#start{width:100%;margin:16px 0}button:disabled{opacity:.6}header,footer,#panel,#hint{position:fixed;z-index:3;left:50%;transform:translateX(-50%);width:min(96%,520px)}
+header,footer{display:flex;justify-content:center;gap:6px;font-size:14px}header{top:calc(10px + env(safe-area-inset-top))}footer{bottom:calc(12px + env(safe-area-inset-bottom))}
+#hint{top:calc(64px + env(safe-area-inset-top));text-align:center;background:#041832df;border-radius:16px;padding:6px;font-size:13px;pointer-events:none}
+#panel{bottom:calc(8px + env(safe-area-inset-bottom));background:#061b36f7;border:1px solid #61dbf5;border-radius:21px;padding:16px;max-height:43dvh;overflow:auto;z-index:4}
+h2,ul{margin:5px 0 10px}ul{padding-left:22px}#close{float:right}#keyword{background:#493910;color:#ffda75;border-radius:10px;padding:8px;margin:10px 0}
+.dot{position:absolute;transform:translate(-50%,-50%);border:2px solid white;box-shadow:0 1px 6px #04162a99;border-radius:50%;padding:0;min-height:36px;width:36px;height:36px;touch-action:none}
+[hidden]{display:none!important}#error,#warning{color:#ffdd8c}#warning{font-size:14px}
+@media(max-height:480px){#panel{left:auto;right:5px;transform:none;width:45%;max-height:78dvh}#hint{width:auto;left:6px;transform:none;max-width:50%}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<div id="stage"></div><div id="touch"></div>
+<header><select id="cell" aria-label="Sel"><option value="animal">Sel haiwan</option><option value="plant">Sel tumbuhan</option></select><button id="lang">EN</button><button id="exit">Keluar</button></header>
+<div id="hint" role="status"></div><footer><button id="reset">↺ Set semula</button><button id="numbers">Nombor ✓</button></footer>
+<section id="panel" hidden><button id="close" aria-label="Tutup">✕</button><small id="num"></small><h2 id="name"></h2><ul id="list"></ul><div id="keyword"></div><button id="sound">▶ Dengar</button><div id="warning" role="status"></div></section>
+<div id="intro"><main><small>SAINS TINGKATAN 1　/　UJIAN AR</small><h1>BioCell<b>-AR</b></h1>
+<a href="penanda.png" target="_blank" rel="noopener"><img src="penanda.png" alt="Penanda AR"></a>
+<p>Buka <a href="penanda.png" target="_blank" rel="noopener">penanda ini</a> pada laptop atau cetak. Pastikan seluruh gambar kelihatan dalam kamera telefon.</p>
+<p>Tekan nombor untuk fungsi sel. Seret satu jari untuk putar, gunakan dua jari untuk zum.</p>
+<button id="start">Mulakan kamera</button><div id="error" role="status"></div><a href="explorer.html">Kembali ke Explorer</a></main></div>
+<script type="module">
+        const learningData = {
 
-<!DOCTYPE html>
-<html lang="ms">
-<head>
-    <meta charset="UTF-8">
+            nucleus: {
+                ms: {
+                    name: 'Nukleus',
+                    functions: [
+                        'Mengawal keseluruhan aktiviti sel.',
+                        'Mengandungi kromosom yang terdiri daripada asid deoksiribonukleik (DNA) yang membawa maklumat genetik.'
+                    ],
+                    keyword: 'Pusat kawalan sel'
+                },
+                en: {
+                    name: 'Nucleus',
+                    functions: [
+                        'Controls all activities in the cell.',
+                        'Contains chromosomes consisting of deoxyribonucleic acid (DNA) that carries genetic information.'
+                    ],
+                    keyword: 'Cell control centre'
+                }
+            },
 
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+            mitochondria: {
+                ms: {
+                    name: 'Mitokondria',
+                    functions: [
+                        'Menghasilkan tenaga untuk tindak balas.'
+                    ],
+                    keyword: 'Penghasil tenaga'
+                },
+                en: {
+                    name: 'Mitochondria',
+                    functions: [
+                        'Produces energy for reactions.'
+                    ],
+                    keyword: 'Energy production'
+                }
+            },
 
-    <title>BioCell-AR | Ujian AR Interaktif</title>
+            membrane: {
+                ms: {
+                    name: 'Membran sel',
+                    functions: [
+                        'Mengawal pergerakan bahan ke dalam dan ke luar sel.'
+                    ],
+                    keyword: 'Pengawal keluar masuk bahan'
+                },
+                en: {
+                    name: 'Cell membrane',
+                    functions: [
+                        'Controls the flow of materials in and out of the cell.'
+                    ],
+                    keyword: 'Controls material movement'
+                }
+            },
 
-    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+            cytoplasm: {
+                ms: {
+                    name: 'Sitoplasma',
+                    functions: [
+                        'Bertindak sebagai medium tindak balas kimia berlaku.'
+                    ],
+                    keyword: 'Tempat tindak balas kimia'
+                },
+                en: {
+                    name: 'Cytoplasm',
+                    functions: [
+                        'Acts as a medium where chemical reactions occur.'
+                    ],
+                    keyword: 'Chemical reactions'
+                }
+            },
 
-    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+            cellWall: {
+                ms: {
+                    name: 'Dinding sel',
+                    functions: [
+                        'Memberikan sokongan, perlindungan dan bentuk yang tetap kepada sel.'
+                    ],
+                    keyword: 'Sokongan, perlindungan dan bentuk'
+                },
+                en: {
+                    name: 'Cell wall',
+                    functions: [
+                        'Provides support, protection and fixed shape to the cell.'
+                    ],
+                    keyword: 'Support, protection and shape'
+                }
+            },
 
-    <style>
-        body {
-            margin: 0;
-            overflow: hidden;
-            font-family: Arial, sans-serif;
-            background: #101e30;
-        }
+            chloroplast: {
+                ms: {
+                    name: 'Kloroplas',
+                    functions: [
+                        'Menyerap tenaga cahaya untuk proses fotosintesis.'
+                    ],
+                    keyword: 'Penyerapan cahaya'
+                },
+                en: {
+                    name: 'Chloroplast',
+                    functions: [
+                        'Absorbs light energy for the process of photosynthesis.'
+                    ],
+                    keyword: 'Light absorption'
+                }
+            },
 
-        .header {
-            position: fixed;
-            top: 15px;
-            left: 15px;
-            right: 15px;
-            z-index: 1000;
-            padding: 15px;
-            background: rgba(15, 30, 48, 0.92);
-            color: white;
-            border: 1px solid #38bdf8;
-            border-radius: 15px;
-            pointer-events: none;
-        }
+            vacuole: {
+                ms: {
+                    name: 'Vakuol',
+                    functions: [
+                        'Memberikan sokongan kepada sel apabila dipenuhi sap sel.'
+                    ],
+                    keyword: 'Sokongan sel'
+                },
+                en: {
+                    name: 'Vacuole',
+                    functions: [
+                        'Provides support to cells when filled with cell sap.'
+                    ],
+                    keyword: 'Cell support'
+                }
+            }
 
-        .header h2 {
-            margin: 0 0 6px;
-            color: #67e8f9;
-            font-size: 18px;
-        }
+        };
+        const hotspotData = {
 
-        .header p {
-            margin: 0;
-            font-size: 13px;
-            line-height: 1.5;
-        }
+            animal: [
 
-        #status {
-            position: fixed;
-            bottom: 30px;
-            left: 15px;
-            right: 15px;
-            z-index: 1000;
-            padding: 15px;
-            border-radius: 12px;
-            background: #fef3c7;
-            color: #92400e;
-            font-size: 14px;
-            font-weight: bold;
-            text-align: center;
-            pointer-events: none;
-        }
-    </style>
-</head>
+                {
+                    number: 1,
+                    key: 'nucleus',
+                    slot: 'hotspot-1',
+                    position: '-0.33488400658741735m 0.4365954777638752m -0.3188154620279864m',
+                    normal: '0.3722882212729404m 0.0810115865333608m 0.9245748229044407m'
+                },
 
-<body>
+                {
+                    number: 2,
+                    key: 'mitochondria',
+                    slot: 'hotspot-2',
+                    position: '-0.3544448958788808m 0.10079463408202072m 3.326898045020408m',
+                    normal: '0.9540340413393247m 0.2813153820607738m 0.10334749044730926m'
+                },
 
-    <div class="header">
-        <h2>BioCell-AR | AR Lab</h2>
-        <p>Fasa 1: Ujian Kamera dan Marker</p>
-        <p>Halakan kamera ke arah marker Hiro.</p>
-    </div>
+                {
+                    number: 3,
+                    key: 'membrane',
+                    slot: 'hotspot-3',
+                    position: '-3.056400730787502m -0.029985752351172498m -1.0362700055527552m',
+                    normal: '-0.4070433496046612m 0.9086968041240252m -0.0926597524138758m'
+                },
 
-    <div id="status">
-        Mencari marker Hiro...
-    </div>
 
-    <a-scene
-        embedded
-        vr-mode-ui="enabled: false"
-        arjs="sourceType: webcam; debugUIEnabled: false;"
-        renderer="antialias: true; alpha: true;">
+                {
+                    number: 4,
+                    key: 'cytoplasm',
+                    slot: 'hotspot-4',
+                    position: '-1.868942774705007m -0.11139942592987305m 2.40046167109236m',
+                    normal: '-0.013833720776465682m 0.9945705345307302m -0.10314106850686028m'
+                }
 
-        <a-marker
-            id="hiroMarker"
-            preset="hiro"
-            emitevents="true"
-            smooth="true"
-            smoothCount="5">
+            ],
 
-            <a-box
-                position="0 0.5 0"
-                width="1"
-                height="1"
-                depth="1"
-                color="#2DD4BF">
+            plant: [
 
-                <a-animation></a-animation>
+                {
+                    number: 1,
+                    key: 'nucleus',
+                    slot: 'hotspot-2',
+                    position: '-0.9680570293227777m 1.2595925840901203m -0.7847162674050343m',
+                    normal: '0.6026799246256982m 0.7908176265609319m 0.10669765683320906m'
+                },
 
-            </a-box>
+                {
+                    number: 2,
+                    key: 'mitochondria',
+                    slot: 'hotspot-4',
+                    position: '-1.5231121279329427m 0.7088021408059825m 2.945401635398064m',
+                    normal: '-0.007027915070787427m 0.9999721069980462m -0.002528563949377998m'
+                },
 
-        </a-marker>
+                {
+                    number: 3,
+                    key: 'membrane',
+                    slot: 'hotspot-7',
+                    position: '-5.605617700331961m 0.7508226599795618m 0.052235768993459275m',
+                    normal: '0.9998735369895977m -0.000032027981164824894m -0.01590311296947874m'
+                },
 
-        <a-entity camera></a-entity>
+                {
+                    number: 4,
+                    key: 'cytoplasm',
+                    slot: 'hotspot-8',
+                    position: '-1.7152284625546619m 0.6644773570004304m 4.744205796984605m',
+                    normal: '0m 1m 4.440892098500626e-16m'
+                },
 
-    </a-scene>
+                {
+                    number: 5,
+                    key: 'cellWall',
+                    slot: 'hotspot-9',
+                    position: '-6.32865529m 0.75371943m 2.10678553m',
+                    normal: '0.05203644m 0.99071184m 0.12562746m'
+                },
 
-    <script>
-        const marker = document.getElementById("hiroMarker");
-        const status = document.getElementById("status");
+                {
+                    number: 6,
+                    key: 'chloroplast',
+                    slot: 'hotspot-10',
+                    position: '1.151m 0.740m 3.527m',
+                    normal: '0m 1m 0m'
+                },
 
-        marker.addEventListener("markerFound", function () {
-            status.textContent =
-                "✓ Marker dikesan! AR berjaya berfungsi.";
+                {
+                    number: 7,
+                    key: 'vacuole',
+                    slot: 'hotspot-11',
+                    position: '1.2607800942625538m -0.09348701614086641m -4.64105082764367m',
+                    normal: '-0.25077545589886524m 0.8334831898398252m 0.49235905899368476m'
+                }
 
-            status.style.background = "#dcfce7";
-            status.style.color = "#166534";
-        });
+            ]
 
-        marker.addEventListener("markerLost", function () {
-            status.textContent =
-                "Marker tidak dikesan. Halakan kamera semula.";
-
-            status.style.background = "#fef3c7";
-            status.style.color = "#92400e";
-        });
-    </script>
-
-</body>
-</html>
+        };
+const $=id=>document.getElementById(id), hide=(id,v)=>$(id).hidden=v;
+let ms=true, ar, T, anchor, pivot, loader, mode='animal', selected, clip, dots=[], zoom=1, show=true, version=0, ready=false, tracking=false, fault='',active=false;
+const tr=(a,b)=>ms?a:b, item=k=>learningData[k][ms?'ms':'en'];
+function stop(){if(clip){clip.pause();clip=null} $('sound').textContent=tr('▶ Dengar','▶ Listen');$('warning').textContent=''}
+function closePanel(){stop();selected=null;hide('panel',true);hide('numbers',false);hide('reset',false);dots.forEach(d=>d.el.classList.remove('active'))}
+function openPanel(d){
+ closePanel();selected=d;d.el.classList.add('active');const x=item(d.key);
+ $('num').textContent=tr('STRUKTUR SEL ','CELL STRUCTURE ')+String(d.number).padStart(2,'0');
+ $('name').textContent=x.name;$('list').replaceChildren(...x.functions.map(f=>{let l=document.createElement('li');l.textContent=f;return l}));
+ $('keyword').textContent=tr('Kata kunci • ','Keyword • ')+x.keyword;
+ hide('panel',false);hide('numbers',true);hide('reset',true);$('panel').scrollTop=0;
+}
+$('close').onclick=closePanel;
+$('sound').onclick=async()=>{
+ if(clip){stop();return}
+ const k=selected.key==='cellWall'?'wall':selected.key, lang=tr('bm','en');
+ const urls=['sounds/guides/function-'+k+'-'+lang+'.mp3','sounds/animations/animation-'+k+'-'+lang+'.mp3'];
+ stop();const a=clip=new Audio();a.onended=()=>{if(clip===a)stop()};
+ $('sound').textContent=tr('■ Henti','■ Stop');
+ for(const u of urls){a.src=u;try{await a.play();return}catch(e){if(clip!==a)return}}
+ stop();$('warning').textContent=tr('Semak audio ','Check audio ')+urls.join(' / ');
+};
+function labels(){
+ document.documentElement.lang=tr('ms','en');
+ $('cell').options[0].text=tr('Sel haiwan','Animal cell');$('cell').options[1].text=tr('Sel tumbuhan','Plant cell');
+ $('exit').textContent=tr('Keluar','Exit');$('reset').textContent=tr('↺ Set semula','↺ Reset');$('lang').textContent=tr('EN','BM');
+ $('numbers').textContent=tr('Nombor','Numbers')+(show?' ✓':' —');
+ $('hint').textContent=fault?tr('Semak fail ','Check ')+fault:!ready?tr('Memuatkan model…','Loading model…'):!tracking?tr('Imbas seluruh penanda BioCell-AR','Scan the entire BioCell-AR marker'):tr('Seret untuk putar • Dua jari untuk zum','Drag to rotate • Pinch to zoom');
+ dots.forEach(d=>d.el.setAttribute('aria-label',d.number+' '+item(d.key).name));
+}
+$('lang').onclick=()=>{ms=!ms;labels();if(selected)openPanel(selected)};
+$('numbers').onclick=()=>{show=!show;labels()};
+function reset(){zoom=1;pivot.rotation.set(Math.PI/2,0,0);pivot.scale.setScalar(zoom);closePanel()}
+$('reset').onclick=reset;
+function dispose(model){model.traverse(n=>{n.geometry?.dispose();if(n.material)for(let m of [n.material].flat()){for(let v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()}})}
+async function change(){
+ const token=++version;mode=$('cell').value;ready=false;fault='';reset();
+ dots.forEach(d=>d.el.remove());dots=[];dispose(pivot);pivot.clear();labels();
+ const url='assets/'+mode+'_cell.glb';
+ try{
+ const model=(await loader.loadAsync(url)).scene;
+ if(token!==version){dispose(model);return}
+ const box=new T.Box3().setFromObject(model), center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
+ const normalized=new T.Group(), origin=new T.Group();
+ normalized.scale.setScalar(.80/Math.max(size.x,size.y,size.z));origin.position.copy(center).negate();origin.add(model);normalized.add(origin);pivot.add(normalized);
+ for(const h of hotspotData[mode]){
+ const el=document.createElement('button');el.className='dot';el.hidden=true;el.textContent=h.number;
+ const point=new T.Object3D();point.position.set(...h.position.split(' ').map(parseFloat));origin.add(point);
+ const d={...h,el,point};dots.push(d);el.onclick=()=>openPanel(d);$('touch').append(el);
+ }
+ ready=true;
+ }catch(e){fault=url;console.error(e)}labels();
+}
+$('cell').onchange=change;
+const fingers=new Map(),surface=$('touch'),distance=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+surface.onpointerdown=e=>{if(!ready||e.target!==surface||fingers.size>=2)return;surface.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})};
+surface.onpointermove=e=>{
+ const old=fingers.get(e.pointerId);if(!old)return;const x=e.clientX,y=e.clientY,prev=fingers.size===2?distance():0;fingers.set(e.pointerId,{x,y});
+ if(fingers.size===2){zoom=Math.min(2.6,Math.max(.35,zoom*distance()/Math.max(1,prev)));pivot.scale.setScalar(zoom)}
+ else{pivot.rotateOnWorldAxis(new T.Vector3(0,1,0),(x-old.x)*.012);pivot.rotateOnWorldAxis(new T.Vector3(1,0,0),(y-old.y)*.012)}
+};
+surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>fingers.delete(e.pointerId);
+function render(){
+ ar.renderer.render(ar.scene,ar.camera);
+ const w=surface.clientWidth,h=surface.clientHeight,used=[];
+ for(const d of dots){
+ const v=d.point.getWorldPosition(new T.Vector3()).project(ar.camera);
+ const x=(v.x+1)*w/2,y=(1-v.y)*h/2;
+ d.el.hidden=!show||!tracking||!ready||Math.abs(v.z)>1||x<0||y<0||x>w||y>h;
+ if(d.el.hidden)continue;
+ let X=x,Y=y;
+ for(let i=0;i<24&&used.some(p=>Math.hypot(p.X-X,p.Y-Y)<37);i++){
+ const r=39*(1+Math.floor(i/8));X=x+r*Math.cos(i*Math.PI/4);Y=y+r*Math.sin(i*Math.PI/4)
+ }
+ X=Math.max(18,Math.min(w-18,X));Y=Math.max(18,Math.min(h-18,Y));used.push({X,Y});
+ d.el.style.left=X+'px';d.el.style.top=Y+'px';
+ }
+}
+function shutdown(){
+ active=false;stop();ar?.renderer.setAnimationLoop(null);ar?.controller?.stopProcessVideo();
+ ar?.video?.srcObject?.getTracks().forEach(t=>t.stop())
+}
+$('exit').onclick=()=>{shutdown();location.reload()};
+window.addEventListener('pagehide',shutdown);
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+$('start').onclick=async()=>{
+ const btn=$('start');btn.disabled=true;btn.textContent='Memuatkan AR…';
+ try{
+ if(!isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error('Buka pautan HTTPS dalam Safari atau Chrome.');
+ const [three,{GLTFLoader},{MindARThree}]=await Promise.all([import('three'),import('three/addons/loaders/GLTFLoader.js'),import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js')]);
+ T=three;loader=new GLTFLoader();
+ const {DRACOLoader}=await import('three/addons/loaders/DRACOLoader.js');
+ loader.setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/'));
+ ar=new MindARThree({container:$('stage'),imageTargetSrc:'./penanda.mind',maxTrack:1,uiLoading:'no',uiScanning:'no',uiError:'no'});
+ anchor=ar.addAnchor(0);pivot=new T.Group();anchor.group.add(pivot);
+ ar.scene.add(new T.HemisphereLight(0xffffff,0xb9d9ff,2.2));const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(1,2,3);ar.scene.add(sun);
+ anchor.onTargetFound=()=>{tracking=true;labels()};anchor.onTargetLost=()=>{tracking=false;labels()};
+ active=true;btn.textContent='Benarkan kamera…';
+ await Promise.race([ar.start(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Semak kamera dan penanda.mind.')),45000))]);
+ if(!active){shutdown();return}
+ hide('intro',true);labels();change();ar.renderer.setAnimationLoop(render);
+ }catch(e){shutdown();console.error(e);$('error').textContent=e?.message||'Benarkan kamera dan semak sambungan internet.';btn.textContent='Muat semula';btn.disabled=false;btn.onclick=()=>location.reload()}
+};
+</script></html>
