@@ -1508,6 +1508,49 @@
 .arena #guideDialog #guidePlay{background:var(--accent);border-color:var(--accent);color:#15364d;font-size:14px;font-weight:700}
 .arena #guideDialog button[aria-pressed=true]{color:#07536e;border-color:#078bb6}
 </style>
+<style>
+/* BioCell-AR — Six Achievement Badges */
+
+.arena .badge-gallery #badgeGrid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.arena .badge-gallery .achievement {
+    min-width: 0;
+}
+
+.arena .badge-gallery .achievement:nth-child(4) b {
+    color: #7138c5;
+}
+
+.arena .badge-gallery .achievement:nth-child(5) b {
+    color: #7cdcff;
+}
+
+.arena .badge-gallery .achievement:nth-child(6) b {
+    color: #ffdc66;
+}
+
+.arena .badge-gallery .achievement .meter {
+    width: 100%;
+    max-width: 140px;
+}
+
+@media (max-width: 1100px) {
+    .arena .badge-gallery #badgeGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .arena .badge-gallery #badgeGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -2788,6 +2831,99 @@ function badgeValues(){
  const a=activityKeys.map(([q,c])=>bestRecords.get(q+':'+c));
  return [a.some(v=>v!==null)?1:0,[0,1,5,6].filter(i=>a[i]===activityKeys[i][2]).length,a[4]??0,a.reduce((sum,v)=>sum+(v??0),0)];
 }
+/* ===== BioCell-AR: Additional Achievement Badges ===== */
+
+badgeNames.splice(3, 0,
+    ['Pakar Fungsi', 'Function Expert'],
+    ['Penjelajah Sel', 'Cell Explorer']
+);
+
+badgeRequirements.splice(3, 0,
+    [
+        'Dapatkan markah penuh untuk sel haiwan dan tumbuhan dalam Padanan Fungsi Sel.',
+        'Earn full scores for both animal and plant cells in Cell Function Match.'
+    ],
+    [
+        'Selesaikan kesemua tujuh aktiviti.',
+        'Complete all seven activities.'
+    ]
+);
+
+badgeMax.splice(3, 0, 2, 7);
+
+badgeColors.splice(0, badgeColors.length,
+    '#5cf5da',
+    '#82eaaf',
+    '#ffba72',
+    '#c9a4ff',
+    '#7cdcff',
+    '#ffdc66'
+);
+
+/* Ikon yang sama seperti Leaderboard */
+
+const extraBadgeArt = body => `
+<svg viewBox="0 0 32 32"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="2"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     aria-hidden="true">
+    ${body}
+</svg>`;
+
+badgeIcons.splice(3, 0,
+
+    /* Pakar Fungsi — DNA */
+    extraBadgeArt(`
+        <path d="M8 3C8 17 24 15 24 29
+                 M24 3C24 17 8 15 8 29
+                 M9 6H23
+                 M11 11H21
+                 M11 21H21
+                 M9 26H23"/>
+    `),
+
+    /* Penjelajah Sel — Kompas */
+    extraBadgeArt(`
+        <circle cx="16" cy="16" r="13"/>
+        <path d="M23 9L18 18L9 23L14 14Z"/>
+        <circle cx="16" cy="16" r="1"/>
+    `)
+);
+
+/* Kekalkan pengiraan asal dan tambah dua lencana */
+
+const originalBadgeValues = badgeValues;
+
+badgeValues = function () {
+
+    if (recordState !== 'ready') {
+        return [null, null, null, null, null, null];
+    }
+
+    const values = originalBadgeValues();
+
+    const scores = activityKeys.map(
+        ([quiz, cell]) =>
+            bestRecords.get(quiz + ':' + cell)
+    );
+
+    // Pakar Fungsi
+    const functionExpert = [2, 3].filter(
+        i => scores[i] === activityKeys[i][2]
+    ).length;
+
+    // Penjelajah Sel
+    const cellExplorer = scores.filter(
+        score => score != null
+    ).length;
+
+    values.splice(3, 0, functionExpert, cellExplorer);
+
+    return values;
+};
 function badgeStatusText(v,i){
  const en=currentLanguage==='en';
  return v===null?(recordState==='error'?(en?'Records unavailable':'Rekod tidak tersedia'):(en?'Loading…':'Memuatkan…')):v>=badgeMax[i]?(en?'✓ Unlocked':'✓ Diperoleh'):(en?'🔒 Locked':'🔒 Belum diperoleh');
@@ -2839,7 +2975,7 @@ function checkNewBadges(uid){
   const key='biocellBadgeSeenV1:'+uid;
   const previous=JSON.parse(localStorage.getItem(key)||'null');
   localStorage.setItem(key,JSON.stringify(now));
-  if(Array.isArray(previous)&&previous.length===4&&previous.every(v=>typeof v==='boolean')){
+  if(Array.isArray(previous)&&previous.length===badgeMax.length&&previous.every(v=>typeof v==='boolean')){
    badgeQueue=now.flatMap((v,i)=>v&&!previous[i]?[i]:[]);
    showNextBadge();
   }

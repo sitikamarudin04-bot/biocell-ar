@@ -3346,6 +3346,35 @@ button.hotspot::after {
 #af-workspace #af-model{width:100%;height:100%;display:block;pointer-events:none}
 #af-workspace #af-fallback{position:absolute;inset:0;display:grid;place-items:center;z-index:2;background:#edf6ff;color:#20476b}
 @media(max-width:900px){#af-workspace #af-visual .af-stage{min-height:clamp(245px,62vw,440px)}}
+#launchAR[hidden] { display:none !important; }
+#arChoice {
+    margin:auto; padding:20px; width:min(90vw,370px);
+    color:white; background:#0b213e; border:1px solid #4cbfd7;
+    border-radius:20px; text-align:center;
+}
+#arChoice::backdrop { background:#00132dbb; }
+#arChoice button {
+    display:block; width:100%; margin-top:12px; padding:14px;
+    font:inherit; font-weight:700; background:#16446c; color:white;
+    border:1px solid #5b94b9; border-radius:12px; cursor:pointer;
+}
+#arChoice #arMarker { background:#51e4f5; color:#062343; }
+#arChoice #arCancel { background:transparent; }
+#cell-model:is([ar-status="session-started"],[ar-status="object-placed"]) #xrLearning {
+    display:block !important; position:fixed; z-index:10000;
+    top:auto; bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    left:12px; right:12px; pointer-events:none;
+}
+#xrPanel:not([hidden]) {
+    display:block !important; pointer-events:auto;
+    max-height:45dvh; overflow:auto; overscroll-behavior:contain;
+}
+@media (orientation:landscape) {
+    #cell-model:is([ar-status="session-started"],[ar-status="object-placed"]) #xrLearning {
+        left:auto; width:min(42vw,390px);
+    }
+    #xrPanel:not([hidden]) { max-height:calc(100dvh - 80px); }
+}
 </style></head>
 
 <body data-cell="animal">
@@ -5007,10 +5036,46 @@ button.hotspot::after {
 
         const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const androidAR = /Android/i.test(navigator.userAgent);
+        const arChoice = document.createElement('dialog');
+        arChoice.id = 'arChoice';
+        arChoice.innerHTML = `
+          <strong id="arTitle"></strong>
+          <button type="button" id="arFree"></button>
+          <button type="button" id="arMarker"></button>
+          <button type="button" id="arCancel"></button>`;
+        arChoice.setAttribute('aria-labelledby','arTitle');
+        document.body.appendChild(arChoice);
+
+        function openMarkerAR() {
+            location.assign('ar.html');
+        }
+
+        $('arCancel').onclick = () => arChoice.close();
+        $('arMarker').onclick = openMarkerAR;
+        $('arFree').onclick = () => {
+            arChoice.close();
+            if (currentCellMode === 'animal') {
+                location.assign('explorer-ios-ar.html?lang=' + currentLanguage);
+            } else if (modelViewer.canActivateAR) {
+                modelViewer.activateAR().catch(() => setARFeedback('failed'));
+            } else {
+                setARFeedback('failed');
+            }
+        };
+
         $('launchIOSAR').addEventListener('click', () => {
-            const url = new URL('ar.html', location.href);
-            url.searchParams.set('lang', currentLanguage);
-            location.assign(url.href);
+            if (androidAR) {
+                if (!modelViewer.canActivateAR) return openMarkerAR();
+                modelViewer.activateAR().catch(() => setARFeedback('failed'));
+                return;
+            }
+            const bm = currentLanguage === 'ms';
+            $('arTitle').textContent = bm ? 'Pilih mod AR' : 'Choose AR mode';
+            $('arFree').textContent = bm ? 'Tanpa penanda • Model 3D sahaja' : 'No marker • 3D model only';
+            $('arMarker').textContent = bm ? 'Dengan penanda • Nombor dan fungsi sel' : 'With marker • Hotspots and functions';
+            $('arCancel').textContent = bm ? 'Batal' : 'Cancel';
+            arChoice.showModal();
         });
         let arFeedbackState = 'idle';
         let arLaunchTimer;
@@ -5042,6 +5107,15 @@ button.hotspot::after {
             const panel = $('arFeedback');
             panel.dataset.state = state;
             panel.textContent = arMessages[currentLanguage][state];
+            if (state === 'ready' || state === 'idle') {
+                const bm = currentLanguage === 'ms';
+                if (isAppleMobile) panel.textContent = bm
+                    ? 'Tekan Lihat dalam AR untuk memilih mod dengan atau tanpa penanda.'
+                    : 'Choose AR with or without a marker.';
+                else if (androidAR) panel.textContent = bm
+                    ? 'AR tanpa penanda jika disokong. Jika tidak, sediakan penanda BioCell-AR.'
+                    : 'Markerless AR when supported. Otherwise use the BioCell-AR marker.';
+            }
         }
         function refreshARFeedback() {
             if (arFeedbackState === 'idle' || arFeedbackState === 'ready') {
@@ -5068,9 +5142,7 @@ button.hotspot::after {
             const status = event.detail.status;
             if (status === 'session-started' || status === 'object-placed') closeQuickStudy();
             if (status === 'session-started' || status === 'object-placed') clearCloseup();
-            if (status === 'object-placed') {
-                resetXRPanel();
-            } else if (status === 'not-presenting' || status === 'failed' || status === 'session-started') {
+            if (status === 'not-presenting' || status === 'failed') {
                 resetXRPanel();
             }
             if (status === 'session-started' || status === 'object-placed') {
@@ -5740,8 +5812,8 @@ button.hotspot::after {
                 button.addEventListener('beforexrselect', event => event.preventDefault());
                 button.addEventListener('click', event => {
                     event.stopPropagation();
-                    showInfo(item.key);
                     showXRPanel(item.key);
+                    showInfo(item.key);
                 });
 
                 modelViewer.appendChild(button);
@@ -5762,7 +5834,7 @@ button.hotspot::after {
         }
 
         function showXRPanel(key) {
-            if (modelViewer.getAttribute('ar-status') !== 'object-placed') return;
+            if (!['session-started','object-placed'].includes(modelViewer.getAttribute('ar-status'))) return;
             const item = learningData[key][currentLanguage];
             const hotspot = hotspotData[currentCellMode].find(entry => entry.key === key);
             $('xrPanel').dataset.cell = currentCellMode;
@@ -5861,18 +5933,13 @@ button.hotspot::after {
                 // Keep the original GLB in the normal 3D explorer on every device.
                 // Apple animal-cell AR opens the dedicated lightweight Quick Look launcher.
                 // Android: gunakan WebXR untuk hotspot interaktif
-const isAndroidDevice =
-    /Android/i.test(navigator.userAgent);
-
-if (isAndroidDevice) {
-    modelViewer.setAttribute(
-        'ar-modes',
-        'webxr'
-    );
-}
-                const useIOSLauncher = isAppleMobile;
-                $('launchIOSAR').hidden = !useIOSLauncher;
-                modelViewer.toggleAttribute('ar', !useIOSLauncher);
+const mobileAR = isAppleMobile || androidAR;
+                $('launchIOSAR').hidden = !mobileAR;
+                $('launchAR').hidden = mobileAR;
+                if (mobileAR) {
+                    modelViewer.setAttribute('ar-modes', androidAR ? 'webxr' : 'quick-look');
+                }
+                modelViewer.toggleAttribute('ar', !(isAppleMobile && mode === 'animal'));
                 const newSource = mode === 'plant'
                     ? 'assets/plant_cell.glb'
                     : 'assets/animal_cell.glb';

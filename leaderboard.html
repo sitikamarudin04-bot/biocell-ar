@@ -1729,7 +1729,107 @@ body{background-color:#153669;background-image:linear-gradient(135deg,rgba(13,39
 #hallBadgePanel {
     background: #FFFFFF !important;
 }
-</style></head><body><svg xmlns="http://www.w3.org/2000/svg"
+</style><style>
+.leaderboard-wrapper .hero>div:first-child{min-width:0;flex:1}
+#medalShelf{margin-top:14px;width:fit-content;max-width:100%;text-align:left;position:relative;z-index:2}
+#miniTitle{color:#fff;font-size:14px;font-weight:700}
+#miniCount{font-size:13px;color:#ffdf88;margin-left:9px}
+#miniMedals{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:9px 0}
+#miniMedals .mini-medal{width:46px;height:46px;display:grid;place-items:center;position:relative;padding:0;cursor:pointer;border-radius:50%;border:2px solid transparent;background:radial-gradient(circle at 38% 20%,#335776,#0a2240 80%) padding-box,linear-gradient(145deg,#fff4c5,#b48334,#ffe186) border-box;color:var(--tone);box-shadow:inset 0 0 0 3px #0c2138;transition:transform .18s}
+#miniMedals .mini-medal>svg{width:28px;height:28px}
+#miniMedals .mini-medal.dim{color:#91a2b5;border-color:#738498;background:#23364c}
+#miniMedals .dim>svg{opacity:.58}
+#miniMedals .won{box-shadow:inset 0 0 0 3px #142638,0 0 11px color-mix(in srgb,var(--tone) 32%,transparent)}
+#miniMedals .mini-medal span{position:absolute;right:-3px;bottom:-2px;border-radius:50%;background:#c9d5df;color:#162d45;width:17px;height:17px;font:900 12px/17px system-ui;display:grid;place-items:center}
+#miniMedals .mini-medal span svg{width:13px;height:13px}
+#miniMedals .won span{background:#ffe393}
+#miniMedals button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#miniCaption{display:block;font-size:12px;color:#d9ebfa}
+#personal .scientist-title{font-size:17px;font-weight:800;color:#835100;text-align:center;margin:8px auto}
+#medalToast{position:fixed;top:12vh;left:50%;transform:translateX(-50%);z-index:11000;background:#0b3051;color:#fff1be;border:2px solid #ffcf66;border-radius:18px;box-shadow:0 12px 28px #0004;padding:16px 22px;text-align:center;max-width:90vw;font-weight:bold;pointer-events:none}
+.win-bit{position:fixed;top:-14px;width:7px;height:13px;pointer-events:none;z-index:11001}
+#podiumContainer .podium-name{min-width:0;overflow-wrap:anywhere;white-space:normal;max-width:100%;overflow:visible}
+#podiumContainer .podium-name>div{line-height:1.35;margin:2px 0}
+#podiumContainer .more-names{font-size:12px}
+#podiumContainer .podium-card.empty{opacity:.72}
+#allWinners[hidden],#medalToast[hidden]{display:none!important}
+@media(min-width:561px){
+ #podiumContainer:not(.shared) .rank-2{order:-1!important}
+ #podiumContainer:not(.shared) .rank-1{order:0!important}
+ #podiumContainer:not(.shared) .rank-3{order:1!important}
+ #hallBadges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1050px){#hallBadges{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:560px){
+ .leaderboard-wrapper .hero .trophy{position:absolute;top:6px;right:4px;opacity:.35;pointer-events:none}
+ #miniMedals{gap:clamp(4px,1.8vw,10px)}
+ #miniMedals .mini-medal{width:clamp(33px,10.8vw,46px);height:auto;aspect-ratio:1}
+ #miniMedals .mini-medal>svg{width:65%;height:65%}
+ #miniMedals .mini-medal span{width:14px;height:14px}
+ #podiumContainer .podium-card{height:auto!important}
+}
+@media(prefers-reduced-motion:no-preference){#miniMedals button:hover{transform:translateY(-3px)}}
+</style>
+<style>
+/* Susunan baharu header leaderboard */
+
+@media (min-width: 1000px) {
+
+    .leaderboard-wrapper .hero > div:first-child {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto auto;
+        column-gap: 35px;
+        align-items: center;
+        width: 100%;
+    }
+
+    .leaderboard-wrapper .hero .eyebrow,
+    .leaderboard-wrapper .hero h1,
+    .leaderboard-wrapper .hero p {
+        grid-column: 1;
+    }
+
+    #medalShelf {
+        grid-column: 2;
+        grid-row: 1 / 4;
+        align-self: center;
+        justify-self: end;
+        margin-top: 0;
+        padding: 5px 15px 5px 35px;
+        border-left: 1px solid rgba(246, 217, 140, 0.25);
+        text-align: center;
+    }
+
+    #miniMedals {
+        justify-content: center;
+        flex-wrap: nowrap;
+        gap: 12px;
+        margin: 10px 0;
+    }
+
+    #miniTitle {
+        font-size: 16px;
+    }
+
+    #miniCount {
+        color: #ffdf8b;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    #miniCaption {
+        display: block;
+        text-align: center;
+    }
+
+    .leaderboard-wrapper .hero .trophy {
+        display: none;
+    }
+
+}
+</style>
+</head><body><svg xmlns="http://www.w3.org/2000/svg"
          style="position:absolute;width:0;height:0;overflow:hidden"
          aria-hidden="true">
 
@@ -2162,9 +2262,14 @@ body{background-color:#153669;background-image:linear-gradient(135deg,rgba(13,39
 
         </div>
 
-    </header><main class="leaderboard-wrapper"><section class="hero"><div><div class="eyebrow" data-t="heroLabel">BIOCELL-AR • PENCAPAIAN MURID</div><h1 data-t="title"></h1><p data-t="subtitle"></p></div><div class="trophy" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-trophy"/></svg></div></section><section id="hallStats" class="hall-stats" hidden></section><div class="layout"><section class="panel ranking-panel"><div id="scopeTabs" class="scope-tabs" hidden><button id="overallTab" data-t="overall" aria-pressed="true"></button><button id="classTab" data-t="classTab" aria-pressed="false"></button></div><p id="scopeNote" class="muted"></p><h2 data-t="top"></h2><div id="podiumContainer" class="podium-container"></div>
+    </header><main class="leaderboard-wrapper"><section class="hero"><div><div class="eyebrow" data-t="heroLabel">BIOCELL-AR • PENCAPAIAN MURID</div><h1 data-t="title"></h1><p data-t="subtitle"></p>
+<div id="medalShelf">
+ <strong id="miniTitle"></strong><b id="miniCount"></b>
+ <div id="miniMedals" role="group" aria-labelledby="miniTitle"></div>
+ <span id="miniCaption"></span>
+</div></div><div class="trophy" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-trophy"/></svg></div></section><section id="hallStats" class="hall-stats" hidden></section><div class="layout"><section class="panel ranking-panel"><div id="scopeTabs" class="scope-tabs" hidden><button id="overallTab" data-t="overall" aria-pressed="true"></button><button id="classTab" data-t="classTab" aria-pressed="false"></button></div><p id="scopeNote" class="muted"></p><h2 data-t="top"></h2><div id="podiumContainer" class="podium-container"></div>
 <button id="allWinners" type="button" aria-expanded="false" aria-controls="podiumContainer" hidden></button>
-<p id="tieInfo" class="muted" hidden></p><h2 id="rankingHeading"></h2><div class="toolbar"><input id="searchStudentInput" class="search-input" type="search"><button id="mine" hidden data-t="mine" aria-pressed="false"></button><button id="refresh" data-t="refresh"></button></div><p id="status" class="muted" role="status"></p><div id="rankingList"></div><p class="privacy" data-t="privacy"></p></section><aside class="panel"><h2 id="sideTitle"></h2><div id="personal"></div></aside></div><section class="panel" id="hallBadgePanel" hidden><h2 id="badgeHeading"></h2><p class="muted" id="badgeSummary"></p><div class="hall-badges" id="hallBadges"></div><p class="muted" id="badgeNote"></p></section><dialog id="badgeDialog" aria-labelledby="badgeTitle"><div id="badgeDetail"></div><button class="action" id="closeBadge"></button></dialog></main><footer class="footer-container"><p data-t="footer"></p></footer><script>const URL_DB='https://jzsbpfbeggaozvvguzwx.supabase.co', KEY='sb_publishable_1I8UsIoz_NbyDszEY2r2QA_C8_luUgs';
+<p id="tieInfo" class="muted" hidden></p><h2 id="rankingHeading"></h2><div class="toolbar"><input id="searchStudentInput" class="search-input" type="search"><button id="mine" hidden data-t="mine" aria-pressed="false"></button><button id="refresh" data-t="refresh"></button></div><p id="status" class="muted" role="status"></p><div id="rankingList"></div><p class="privacy" data-t="privacy"></p></section><aside class="panel"><h2 id="sideTitle"></h2><div id="personal"></div></aside></div><section class="panel" id="hallBadgePanel" hidden><h2 id="badgeHeading"></h2><p class="muted" id="badgeSummary"></p><div class="hall-badges" id="hallBadges"></div><p class="muted" id="badgeNote"></p></section><dialog id="badgeDialog" aria-labelledby="badgeTitle"><div id="badgeDetail"></div><button class="action" id="closeBadge"></button></dialog></main><div id="medalToast" role="status" hidden></div><footer class="footer-container"><p data-t="footer"></p></footer><script>const URL_DB='https://jzsbpfbeggaozvvguzwx.supabase.co', KEY='sb_publishable_1I8UsIoz_NbyDszEY2r2QA_C8_luUgs';
 const db=window.supabase?.createClient(URL_DB,KEY); const $=id=>document.getElementById(id);
 const T={ms:{heroLabel:'BIOCELL-AR • PENCAPAIAN MURID',title:'Papan Kedudukan',subtitle:'Raikan usaha, tingkatkan pencapaian dan teruskan kembara dunia sel.',top:'Podium Saintis Terbaik',ranking:'Kedudukan Keseluruhan',mine:'Kedudukan Saya',refresh:'Muat Semula',privacy:'Nama pelajar lain disamarkan. Ranking berdasarkan jumlah markah terbaik bagi tujuh aktiviti (38 markah).',play:'Kembali ke Menu Kuiz',footer:' Pembelajaran Interaktif Realiti Terimbuh (AR) Sains Tingkatan 1 KSSM',search:'Cari nama paparan...',loading:'Memuatkan papan kedudukan...',error:'Data tidak dapat dimuatkan. Cuba muat semula.',empty:'Belum ada rekod.',vacant:'Belum diisi',me:'Anda',points:'markah',activities:'aktiviti dimainkan',personal:'Rekod Pencapaian Saya',classTitle:'Mod Kelas',classNote:'Lihat kedudukan umum. Rekod peribadi hanya tersedia dalam Mod Individu.',unranked:'Main kuiz untuk mendapatkan kedudukan anda.',home:'Utama',explorer:'Terokai Sel 3D',quiz:'Kuiz',about:'Tentang Kami',help:'Bantuan',student:'Pelajar',logout:'Log Keluar',exit:'Keluar Mod Kelas',games:['Drag & Drop','Padanan Fungsi Sel','Kuiz Pantas','Jejak Struktur Sel']},en:{heroLabel:'BIOCELL-AR • STUDENT ACHIEVEMENTS',title:'Leaderboard',subtitle:'Celebrate effort, improve your results and explore the world of cells.',top:'Top Scientists',ranking:'Overall Rankings',mine:'My Ranking',refresh:'Refresh',privacy:'Other student names are masked. Rankings use the sum of best scores across seven activities (38 points).',play:'Back to Quiz Menu',footer:'Interactive Augmented Reality (AR) Learning for Form 1 KSSM Science',search:'Search display names...',loading:'Loading leaderboard...',error:'Unable to load data. Please refresh.',empty:'No records yet.',vacant:'Vacant',me:'You',points:'points',activities:'activities played',personal:'My Achievements',classTitle:'Class Mode',classNote:'View overall rankings. Personal records are available in Individual Mode only.',unranked:'Play a quiz to earn your ranking.',home:'Home',explorer:'Explore 3D Cells',quiz:'Quiz',about:'About Us',help:'Help',student:'Student',logout:'Log Out',exit:'Exit Class Mode',games:['Drag & Drop','Cell Function Match','Speed Quiz','Cell Structure Hunt']}};
 let lang=localStorage.getItem('biocellLanguage')==='en'?'en':'ms', mode='class', rows=[], state='loading', onlyMe=false, busy=false, user=null;
@@ -2491,40 +2596,39 @@ function updatePodium(markup){
 function competitionRanks(records) {
  const sorted=records.map(row=>({...row,is_me:mode==='individual'&&row.is_me===true}))
    .sort((a,b)=>Number(b.total_score)-Number(a.total_score));
- for(let i=0;i<sorted.length;){
+ for(let i=0,rank=1;i<sorted.length;rank++){
    let end=i+1;
    while(end<sorted.length && Number(sorted[end].total_score)===Number(sorted[i].total_score))end++;
-   for(let k=i;k<end;k++){sorted[k].ranking=i+1;sorted[k].tieSize=end-i}
+   for(let k=i;k<end;k++){sorted[k].ranking=rank;sorted[k].tieSize=end-i}
    i=end;
  }
  return sorted;
 }
 let expandedWinners=false;
 function renderWinners(){
- const winners=state==='ready'?rows.filter(r=>r.ranking<=3):[];
- const hasTie=winners.some(r=>r.tieSize>1);
- const limited=winners.length>3&&!expandedWinners;
- let display=limited?winners.slice(0,3):winners;
- const me=winners.find(r=>r.is_me);
- if(limited&&me&&!display.includes(me))display[2]=me;
- const stage=$('podiumContainer');
- stage.hidden=!display.length;
- stage.classList.toggle('shared',hasTie);
- stage.style.setProperty('--columns',Math.max(1,Math.min(3,display.length)));
- const button=$('allWinners');
- button.hidden=winners.length<=3;
- button.textContent=expandedWinners?bi('Ringkaskan podium','Show fewer'):bi('Lihat semua pemenang','View all winners')+' ('+winners.length+')';
+ const groups=[1,2,3].map(rank=>state==='ready'?rows.filter(r=>r.ranking===rank):[]);
+ const stage=$('podiumContainer'),button=$('allWinners'),note=$('tieInfo');
+ const total=groups.flat().length;
+ stage.hidden=!total;
+ stage.classList.remove('shared');
+ stage.style.setProperty('--columns','3');
+ button.hidden=!groups.some(g=>g.length>2);
+ button.textContent=expandedWinners?bi('Ringkaskan podium','Show fewer'):bi('Lihat semua pemenang','View all winners')+' ('+total+')';
  button.setAttribute('aria-expanded',String(expandedWinners));
- const note=$('tieInfo');
- note.hidden=!hasTie;
- note.textContent=bi('Markah sama, kedudukan sama. Jika dua murid berkongsi tempat pertama, tempat seterusnya ialah ketiga.','Equal scores share a rank. If two students tie for first, the next place is third.');
- updatePodium(display.map(r=>{
-   const n=r.ranking;
-   return `<div class="podium-card rank-${n}" style="--reveal:${(3-n)*.13}s">
-   <span class="medal-badge" aria-hidden="true">${['🥇','🥈','🥉'][n-1]}</span>
-   <div class="podium-name">${esc(r.display_name)}${r.is_me?' ('+t().me+')':''}</div>
-   <small>#${n}${r.tieSize>1?' · '+bi('Seri','Tie'):''}</small>
-   <div class="podium-score">${esc(r.total_score)}/38</div></div>`
+ note.hidden=!groups.some(g=>g.length>1);
+ note.textContent=bi('Markah yang sama berkongsi kedudukan. Markah berbeza seterusnya mendapat tempat berikutnya.','Equal scores share a place. The next distinct score takes the next place.');
+ if(!total){updatePodium('');return}
+ updatePodium(groups.map((g,i)=>{
+  const n=i+1,shown=expandedWinners?g:g.slice(0,2),me=g.find(r=>r.is_me);
+  if(me&&!shown.includes(me))shown[1]=me;
+  const names=shown.map(r=>'<div>'+esc(r.display_name)+(r.is_me?' ('+t().me+')':'')+'</div>').join('');
+  const rest=g.length-shown.length;
+  const label=g.length>1?(i===0?bi('Juara bersama','Joint champions'):bi('Seri','Tie'))+' ('+g.length+')':'';
+  return `<div class="podium-card rank-${n} ${g.length?'':'empty'}" style="--reveal:${(3-n)*.13}s">
+    <span class="medal-badge" aria-hidden="true">${['👑','🥈','🥉'][i]}</span>
+    <div class="podium-name">${names||bi('Menanti pencabar','Awaiting challengers')}${rest?'<div class="more-names">+'+rest+bi(' lagi',' more')+'</div>':''}</div>
+    <small>#${n}${label?' · '+label:''}</small>
+    <div class="podium-score">${g.length?esc(g[0].total_score)+'/38':'—'}</div></div>`
  }).join(''));
 }
 $('allWinners').onclick=()=>{expandedWinners=!expandedWinners;renderWinners();if(!expandedWinners)$('allWinners').scrollIntoView({block:'nearest'})};
@@ -2546,16 +2650,109 @@ const badgeIcons = ["<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\" fill=\"none
 const activityKeys=[['dragdrop','animal',4],['dragdrop','plant',7],['match','animal',4],['match','plant',7],['speed','mixed',5],['hotspot','animal',4],['hotspot','plant',7]];
 let hallScores=null,hallError=false;
 const bi=(a,b)=>lang==='en'?b:a;
-const badgeColors=['#2dd4bf','#4ade80','#ffbd9b','#c4a5ff'];
+const badgeArt=body=>'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
+badgeIcons.splice(3,0,
+ badgeArt('<path d="M8 3C8 17 24 15 24 29M24 3C24 17 8 15 8 29M9 6H23M11 11H21M11 21H21M9 26H23"/>'),
+ badgeArt('<circle cx="16" cy="16" r="13"/><path d="M23 9L18 18L9 23L14 14Z"/><circle cx="16" cy="16" r="1"/>'));
+const badgeColors=['#5cf5da','#82eaaf','#ffba72','#c9a4ff','#7cdcff','#ffdc66'];
+const lockIcon=badgeArt('<rect x="6" y="14" width="20" height="15" rx="4" fill="currentColor"/><path d="M10 14V9a6 6 0 0 1 12 0v5" stroke-width="3"/>');
+function scientist(score){
+ const i=[10,20,30,38].filter(n=>score>=n).length;
+ return bi(['Saintis Baharu','Saintis Muda','Saintis Terampil','Saintis Pakar','Legenda BioCell'][i],
+ ['Rookie Scientist','Young Scientist','Skilled Scientist','Expert Scientist','BioCell Legend'][i]);
+}
+function drawMedals(){
+ const individual=mode==='individual',known=individual&&state==='ready'&&!!hallScores;
+ const data=badgeData(),earned=data.filter(d=>d[2]===d[3]).length;
+ $('miniTitle').textContent=individual?bi('Lencana Saya','My Badges'):bi('Lencana Pencapaian','Achievement Badges');
+ $('miniCount').textContent=known?earned+'/6':individual?'—/6':'';
+ $('miniCount').hidden=!individual;
+ $('miniCaption').textContent=!individual?bi('Tekan lencana untuk melihat syarat.','Select a badge to see how to earn it.'):
+ !known?(hallError||state==='error'?bi('Rekod tidak tersedia.','Records unavailable.'):bi('Memuatkan lencana…','Loading badges…')):
+ earned===6?bi('Tahniah! Semua lencana telah dikumpulkan.','Congratulations! You collected all six badges.'):
+ bi('Baki lencana untuk dikumpulkan: '+(6-earned),(6-earned)+(earned===5?' badge left to collect.':' badges left to collect.'));
+ $('miniMedals').innerHTML=data.map(([name,desc,v,max],i)=>{
+  const got=known&&v===max;
+  const label=name+(known?' · '+(got?bi('Diperoleh','Unlocked'):bi('Belum diperoleh','Locked'))+' '+v+'/'+max:'');
+  return `<button type="button" data-medal="${i}" class="mini-medal ${got?'won':known?'dim':'sample'}" style="--tone:${badgeColors[i]}" aria-label="${esc(label)}" title="${esc(label)}" aria-haspopup="dialog">${badgeIcons[i]}${known?'<span aria-hidden="true">'+(got?'✓':lockIcon)+'</span>':''}</button>`
+ }).join('');
+ if(known){
+  const sum=hallScores.reduce((a,v)=>a+(v??0),0);
+  const title=document.createElement('div');title.className='scientist-title';
+  title.textContent=(sum===38?'👑 ':'')+scientist(sum);$('personal').prepend(title);
+  celebrateNew(data);
+ }
+}
+$('miniMedals').addEventListener('click',e=>{
+ const b=e.target.closest('[data-medal]');if(!b)return;
+ const i=Number(b.dataset.medal);
+ const original=$('hallBadges').querySelector('[data-badge="'+i+'"]');
+ if(mode==='individual'&&hallScores&&original){original.click();return}
+ const [name,desc]=badgeData()[i];
+ $('badgeDialog').classList.remove('earned');
+ $('badgeDetail').innerHTML=`<div class="big-badge" style="--badge-color:${badgeColors[i]}">${badgeIcons[i]}</div><h2 id="badgeTitle">${name}</h2><p>${desc}</p>`;
+ $('badgeDialog').showModal();
+});
+// Save only the set already seen on this device, never grades or names.
+const seenByUser=new Map();
+let pendingWin=false,winContext,winTimeout;
+function winSound(){
+ if(!pendingWin)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const ctx=winContext||(winContext=new AC());
+  if(ctx.state!=='running'){
+   if(navigator.userActivation?.isActive)ctx.resume().then(()=>{if(ctx.state==='running')winSound()}).catch(()=>{});
+   return;
+  }
+  pendingWin=false;
+  const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime;
+  osc.frequency.setValueAtTime(490,t);osc.frequency.exponentialRampToValueAtTime(1280,t+.15);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.085,t+.02);gain.gain.exponentialRampToValueAtTime(.0001,t+.48);
+  osc.connect(gain).connect(ctx.destination);osc.start();osc.stop(t+.5);
+ }catch(_){pendingWin=false}
+}
+for(const event of ['click','keydown'])document.addEventListener(event,()=>{if(pendingWin)winSound()},{capture:true});
+function celebrateNew(data){
+ if(!user?.id||document.hidden)return;
+ const key='biocell.medals.v1.'+user.id;
+ const mask=data.reduce((a,d,i)=>a|(d[2]===d[3]?1<<i:0),0);
+ let old=seenByUser.get(key);
+ try{const stored=localStorage.getItem(key);if(stored!==null)old=(old||0)|Number(stored)}catch(_){}
+ seenByUser.set(key,mask|(old||0));
+ try{localStorage.setItem(key,String(seenByUser.get(key)))}catch(_){}
+ // First successful load establishes the baseline, including any old awards.
+ if(old===undefined||!(mask&~old))return;
+ const fresh=data.filter((_,i)=>(mask&~old)&(1<<i));
+ const toast=$('medalToast');
+ toast.textContent=bi('Tahniah! ','Congratulations! ')+fresh.map(d=>d[0]).join(' · ')+(mask===63?' — '+scientist(38):'');
+ toast.hidden=false;clearTimeout(winTimeout);
+ winTimeout=setTimeout(()=>{toast.hidden=true;pendingWin=false},4900);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  for(let j=0;j<44;j++){
+   const bit=document.createElement('i');bit.className='win-bit';
+   bit.style.left=(Math.random()*98)+'vw';bit.style.background=badgeColors[j%6];document.body.append(bit);
+   if(!bit.animate){bit.remove();continue}
+   const anim=bit.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(88vh) rotate(650deg)',opacity:0}],{delay:Math.random()*360,duration:1400+Math.random()*900});
+   anim.onfinish=anim.oncancel=()=>bit.remove();
+  }
+ }
+ pendingWin=true;winSound();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pendingWin=false;else if(mode==='individual'&&state==='ready'&&hallScores)celebrateNew(badgeData())});
+
 function badgeData(){const a=hallScores||Array(7).fill(null),total=a.reduce((x,y)=>x+(y??0),0),done=a.filter(x=>x!==null).length;return [
 [bi('Langkah Pertama','First Step'),bi('Main sekurang-kurangnya satu aktiviti.','Play at least one activity.'),Math.min(done,1),1],
 [bi('Pakar Struktur','Structure Expert'),bi('Dapatkan markah penuh dalam kedua-dua sel bagi Drag & Drop dan Jejak Struktur Sel.','Earn full scores for both cells in Drag & Drop and Cell Structure Hunt.'),[0,1,5,6].filter(i=>a[i]===activityKeys[i][2]).length,4],
 [bi('Minda Pantas','Quick Mind'),bi('Dapatkan 5/5 dalam Kuiz Pantas.','Earn 5/5 in Speed Quiz.'),a[4]??0,5],
+[bi('Pakar Fungsi','Function Expert'),bi('Dapatkan markah penuh untuk sel haiwan dan tumbuhan dalam Padanan Fungsi Sel.','Earn full scores for both animal and plant cells in Cell Function Match.'),[2,3].filter(i=>a[i]===activityKeys[i][2]).length,2],
+[bi('Penjelajah Sel','Cell Explorer'),bi('Selesaikan kesemua tujuh aktiviti.','Complete all seven activities.'),done,7],
 [bi('Jaguh Sel','Cell Champion'),bi('Kumpulkan 38/38 markah terbaik.','Collect all 38 best-score points.'),total,38]];}
 async function loadHallScores(){hallScores=null;hallError=false;if(mode!=='individual'||!user)return;try{hallScores=await Promise.all(activityKeys.map(async ([q,c,m])=>{const {data,error}=await db.from('quiz_attempts').select('score').eq('user_id',user.id).eq('quiz_type',q).eq('cell_type',c).eq('max_score',m).order('score',{ascending:false}).limit(1);if(error)throw error;return data.length?Math.max(0,Math.min(m,Number(data[0].score))):null}));}catch(e){hallError=true;console.error(e)}}
 function renderHall(){const ready=state==='ready',individual=mode==='individual',me=individual?rows.find(r=>r.is_me):null;const stats=$('hallStats');stats.hidden=!ready;stats.innerHTML=[[rows.length,bi('Pelajar dalam ranking','Ranked students')],[rows.length?Math.max(...rows.map(r=>Number(r.total_score)||0))+'/38':'—',bi('Markah tertinggi','Highest score')],[rows.filter(r=>Number(r.total_score)===38).length,bi('Jaguh Sel','Cell champions')]].map(([v,l])=>`<div class="hall-stat"><strong>${v}</strong><span>${l}</span></div>`).join('');
+drawMedals();
 $('hallBadgePanel').hidden=!individual;$('badgeHeading').textContent=bi('Lencana Pencapaian','Achievement Badges');$('closeBadge').textContent=bi('Tutup','Close');if(!individual)return;
-const data=badgeData();$('badgeSummary').hidden=!!hallScores;$('badgeNote').textContent=bi('Tekan mana-mana lencana untuk melihat syarat dan kemajuan anda.','Select any badge to view its requirements and your progress.');$('badgeNote').hidden=!hallScores;$('badgeSummary').textContent=hallScores?`${data.filter(d=>d[2]===d[3]).length}/4 ${bi('lencana diperoleh · Klik untuk melihat syarat','badges earned · Select to view requirements')}`:hallError?bi('Rekod lencana tidak dapat dimuatkan.','Unable to load badge records.'):bi('Memuatkan lencana…','Loading badges…');$('hallBadges').innerHTML=hallScores?data.map(([n,d,v,m],i)=>`<button class="hall-badge ${v===m?'unlocked':''}" style="--badge-color:${badgeColors[i]}" type="button" data-badge="${i}" aria-haspopup="dialog"><span class="badge-icon">${badgeIcons[i]}</span><span class="badge-name">${n}</span><span class="badge-status">${v===m?bi('✓ Diperoleh','✓ Unlocked'):bi('🔒 Belum diperoleh','🔒 Locked')}</span><div class="meter" aria-hidden="true"><span style="width:${v/m*100}%"></span></div><span>${v}/${m}</span><span class="badge-hint">${bi('Lihat butiran','View details')} →</span></button>`).join(''):'';
+const data=badgeData();$('badgeSummary').hidden=!!hallScores;$('badgeNote').textContent=bi('Tekan mana-mana lencana untuk melihat syarat dan kemajuan anda.','Select any badge to view its requirements and your progress.');$('badgeNote').hidden=!hallScores;$('badgeSummary').textContent=hallScores?`${data.filter(d=>d[2]===d[3]).length}/6 ${bi('lencana diperoleh · Klik untuk melihat syarat','badges earned · Select to view requirements')}`:hallError?bi('Rekod lencana tidak dapat dimuatkan.','Unable to load badge records.'):bi('Memuatkan lencana…','Loading badges…');$('hallBadges').innerHTML=hallScores?data.map(([n,d,v,m],i)=>`<button class="hall-badge ${v===m?'unlocked':''}" style="--badge-color:${badgeColors[i]}" type="button" data-badge="${i}" aria-haspopup="dialog"><span class="badge-icon">${badgeIcons[i]}</span><span class="badge-name">${n}</span><span class="badge-status">${v===m?bi('✓ Diperoleh','✓ Unlocked'):bi('🔒 Belum diperoleh','🔒 Locked')}</span><div class="meter" aria-hidden="true"><span style="width:${v/m*100}%"></span></div><span>${v}/${m}</span><span class="badge-hint">${bi('Lihat butiran','View details')} →</span></button>`).join(''):'';
 if(me&&ready){const pct=Math.round(Number(me.total_score)/38*100);$('scoreCount').outerHTML=`<div class="personal-ring" style="--pct:${pct}%"><div><strong>${pct}%</strong><small id="scoreCount">${esc(me.total_score)}/38 ${bi("markah","points")}</small></div></div>`;}
 if(hallScores&&ready){let j=hallScores.findIndex(v=>v===null);if(j<0)j=hallScores.findIndex((v,i)=>v<activityKeys[i][2]);const box=document.createElement('div');box.className='next-mission';if(j<0)box.textContent=bi('Semua misi dikuasai!','All missions mastered!');else{const [q,c]=activityKeys[j];box.innerHTML=`<b>${bi('Misi Seterusnya','Next Mission')}</b><a href="quiz-${q}.html${c==='mixed'?'':'?cell='+c}">${t().games[['dragdrop','match','speed','hotspot'].indexOf(q)]}${c==='mixed'?'':c==='animal'?bi(' · Sel Haiwan',' · Animal Cell'):bi(' · Sel Tumbuhan',' · Plant Cell')} →</a>`;if(q==='hotspot'&&c==='plant'){const hint=document.createElement('small');hint.textContent=bi('Pilih Sel Tumbuhan pada skrin aktiviti.','Select Plant Cell on the activity screen.');box.append(hint);}}$('personal').append(box);
  const names=lang==='en'?['Drag & Drop (Animal)','Drag & Drop (Plant)','Cell Function Match (Animal)','Cell Function Match (Plant)','Speed Quiz','Cell Hunt (Animal)','Cell Hunt (Plant)']:['Drag & Drop (Haiwan)','Drag & Drop (Tumbuhan)','Padanan Fungsi (Haiwan)','Padanan Fungsi (Tumbuhan)','Kuiz Pantas','Jejak Sel (Haiwan)','Jejak Sel (Tumbuhan)'];
